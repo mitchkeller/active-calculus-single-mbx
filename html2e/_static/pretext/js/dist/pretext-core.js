@@ -63,7 +63,7 @@
           this.animation = null;
           this.animationState = _SlideRevealer.STATE.INACTIVE;
           this.animatedElementInlineStyle = null;
-          this.triggerElement.addEventListener("click", (e2) => this.onClick(e2));
+          this.triggerElement.addEventListener("click", (e) => this.onClick(e));
         }
         isBusy() {
           return this.animationState !== _SlideRevealer.STATE.INACTIVE || this.animatedElementInlineStyle !== null;
@@ -85,8 +85,8 @@
           this.animatedElement.style.paddingBottom = this.animatedElementInlineStyle.paddingBottom;
           this.animatedElementInlineStyle = null;
         }
-        onClick(e2) {
-          if (e2) e2.preventDefault();
+        onClick(e) {
+          if (e) e.preventDefault();
           if (this.isBusy()) return;
           this.storeAnimatedElementInlineStyle();
           this.animatedElement.style.overflow = "hidden";
@@ -286,13 +286,13 @@
                 this.toggle();
               }, 100);
               const runestoneElements = tempContainer.querySelectorAll(".ptx-runestone-container");
-              [...runestoneElements].forEach((e2) => {
-                const rsId = e2.querySelector("[data-component]")?.id;
+              [...runestoneElements].forEach((e) => {
+                const rsId = e.querySelector("[data-component]")?.id;
                 const onPage = document.getElementById(rsId);
                 if (onPage) {
-                  e2.innerHTML = `<div class="para">The interactive that belongs here is already on the page and cannot appear multiple times. <a href="#${rsId}">Scroll to interactive.</a>`;
+                  e.innerHTML = `<div class="para">The interactive that belongs here is already on the page and cannot appear multiple times. <a href="#${rsId}">Scroll to interactive.</a>`;
                 } else {
-                  window.runestoneComponents.renderOneComponent(e2);
+                  window.runestoneComponents.renderOneComponent(e);
                 }
               });
               const children = [...tempContainer.children];
@@ -409,7 +409,7 @@
         this.close = () => this.closeDialogFallback();
         this.toggle = () => this.toggleDialogFallback();
       }
-      if (!_PTXDialog.hasNativeCommandInvokers() && this.kind === "light-close") {
+      if (this.kind === "light-close") {
         this.dialog.addEventListener("click", (event2) => {
           if (event2.target === this.dialog) {
             const rect = this.dialog.getBoundingClientRect();
@@ -432,28 +432,28 @@
         let isDragging = false;
         let offsetX = 0;
         let offsetY = 0;
-        topBar.addEventListener("pointerover", (e2) => {
+        topBar.addEventListener("pointerover", (e) => {
           topBar.style.cursor = "move";
         });
-        topBar.addEventListener("pointerdown", (e2) => {
+        topBar.addEventListener("pointerdown", (e) => {
           isDragging = true;
           const dialogRect = this.dialog.getBoundingClientRect();
-          offsetX = e2.clientX - dialogRect.left;
-          offsetY = e2.clientY - dialogRect.top;
-          topBar.setPointerCapture(e2.pointerId);
+          offsetX = e.clientX - dialogRect.left;
+          offsetY = e.clientY - dialogRect.top;
+          topBar.setPointerCapture(e.pointerId);
         });
-        topBar.addEventListener("pointermove", (e2) => {
+        topBar.addEventListener("pointermove", (e) => {
           if (!isDragging) return;
-          const newX = e2.clientX - offsetX;
-          const newY = e2.clientY - offsetY;
+          const newX = e.clientX - offsetX;
+          const newY = e.clientY - offsetY;
           this.dialog.style.left = `${newX}px`;
           this.dialog.style.top = `${newY}px`;
           this.dialog.style.bottom = "auto";
           this.dialog.style.right = "auto";
         });
-        topBar.addEventListener("pointerup", (e2) => {
+        topBar.addEventListener("pointerup", (e) => {
           isDragging = false;
-          topBar.releasePointerCapture(e2.pointerId);
+          topBar.releasePointerCapture(e.pointerId);
         });
         window.addEventListener("resize", (event2) => {
           this.dialog.style.left = "";
@@ -505,6 +505,239 @@
     }
   };
   window.PTXDialog = PTXDialog2;
+
+  // ../../js/src/image-dialog.js
+  window.addEventListener("load", () => {
+    requestAnimationFrame(initializeImageDialogs);
+  });
+  var initializedImageDialogs = /* @__PURE__ */ new WeakSet();
+  var imageDialogNumber = 0;
+  function initializeImageDialogs() {
+    const magnifiableImageSelector = [
+      ".image-box > img",
+      ".image-box > pre.mermaid",
+      ".image-box > .ChemAccess-element",
+      // Prefigure interactive diagram
+      ".image-box > .asymptote-box",
+      ".sbspanel > img",
+      "figure > img",
+      "figure > div > img"
+    ].join(", ");
+    document.querySelectorAll(magnifiableImageSelector).forEach((image) => {
+      if (initializedImageDialogs.has(image)) {
+        return;
+      }
+      const imageBox = image.closest(".image-box");
+      const figure = imageBox?.parentElement?.matches("figure") ? imageBox.parentElement : null;
+      const isMermaid = image.matches("pre.mermaid");
+      const isDiagcess = image.matches(".ChemAccess-element");
+      const asymptoteIframe = image.querySelector?.("iframe.asymptote");
+      const asymptoteSVG = asymptoteIframe?.contentDocument?.querySelector("svg");
+      const asymptoteCanvas = asymptoteIframe?.contentDocument?.querySelector("canvas");
+      if (image.matches(".asymptote-box") && !asymptoteSVG && !asymptoteCanvas) {
+        if (asymptoteIframe?.contentDocument?.readyState !== "complete") {
+          asymptoteIframe?.addEventListener("load", initializeImageDialogs, { once: true });
+        }
+        return;
+      }
+      const isAsymptote2D = !!asymptoteSVG;
+      const isAsymptote3D = !!asymptoteCanvas;
+      const isAsymptote = isAsymptote2D || isAsymptote3D;
+      initializedImageDialogs.add(image);
+      const dialog = document.createElement("dialog");
+      dialog.id = `ptx-image-dialog-${++imageDialogNumber}`;
+      dialog.classList.add("ptx-image-dialog");
+      dialog.setAttribute("aria-label", "Expanded image");
+      const dialogContentContainer = document.createElement("div");
+      dialogContentContainer.classList.add("ptx-image-dialog-content");
+      dialog.append(dialogContentContainer);
+      document.body.append(dialog);
+      let dialogImage = null;
+      let dialogFigure = null;
+      let dialogContentRoot = null;
+      const initializeDialogDiagcess = (diagrams) => {
+        if (!diagrams.length || !window.diagcess?.Base) {
+          return;
+        }
+        const observer = new MutationObserver(() => {
+          if (diagrams.some((diagram) => diagram.querySelector("svg"))) {
+            observer.disconnect();
+            requestAnimationFrame(fitDialogToFigure);
+          }
+        });
+        diagrams.forEach((diagram) => {
+          observer.observe(diagram, { childList: true, subtree: true });
+        });
+        window.diagcess.Base.init();
+      };
+      const refreshDialogContent = () => {
+        let dialogContent = (figure || (isDiagcess ? imageBox : image)).cloneNode(true);
+        if (dialogContent.matches("img, .ChemAccess-element")) {
+          const dialogImageBox = document.createElement("div");
+          dialogImageBox.classList.add("image-box");
+          dialogImageBox.append(dialogContent);
+          dialogContent = dialogImageBox;
+        }
+        dialogContent.removeAttribute("id");
+        dialogContent.querySelectorAll("[id]").forEach((element) => {
+          if (!element.closest("svg")) {
+            element.removeAttribute("id");
+          }
+        });
+        dialogContent.querySelectorAll(".ptx-image-expand-button").forEach((button) => button.remove());
+        const clonedMermaids = [
+          ...dialogContent.matches("pre.mermaid") ? [dialogContent] : [],
+          ...dialogContent.querySelectorAll("pre.mermaid")
+        ];
+        clonedMermaids.forEach((mermaid) => {
+          mermaid.classList.replace("mermaid", "ptx-mermaid-dialog");
+        });
+        if (isAsymptote2D) {
+          const clonedAsymptoteBox = dialogContent.matches(".asymptote-box") ? dialogContent : dialogContent.querySelector(".asymptote-box");
+          const dialogAsymptoteSVG = asymptoteSVG.cloneNode(true);
+          dialogAsymptoteSVG.classList.add("ptx-asymptote-dialog");
+          clonedAsymptoteBox.replaceChildren(dialogAsymptoteSVG);
+          clonedAsymptoteBox.style.removeProperty("padding-top");
+        }
+        const clonedDiagcess = [
+          ...dialogContent.matches(".ChemAccess-element") ? [dialogContent] : [],
+          ...dialogContent.querySelectorAll(".ChemAccess-element")
+        ].map((diagram) => {
+          const placeholder = document.createElement("div");
+          placeholder.classList.add("ChemAccess-element");
+          [...diagram.attributes].forEach((attribute) => {
+            if (attribute.name.startsWith("data-") || attribute.name === "aria-label") {
+              placeholder.setAttribute(attribute.name, attribute.value);
+            }
+          });
+          diagram.replaceWith(placeholder);
+          return placeholder;
+        });
+        dialogContentContainer.replaceChildren(dialogContent);
+        dialogContentRoot = dialogContent;
+        dialogImage = dialogContent.matches("img, pre.ptx-mermaid-dialog, .ChemAccess-element, svg.ptx-asymptote-dialog, iframe.asymptote") ? dialogContent : dialogContent.querySelector("img, pre.ptx-mermaid-dialog, .ChemAccess-element, svg.ptx-asymptote-dialog, iframe.asymptote");
+        dialogFigure = dialogContent.matches("figure") ? dialogContent : null;
+        if (dialogImage instanceof HTMLImageElement || dialogImage instanceof HTMLIFrameElement) {
+          dialogImage.addEventListener("load", fitDialogToFigure);
+        }
+        initializeDialogDiagcess(clonedDiagcess);
+      };
+      const fitDialogToFigure = () => {
+        const displayedImage = isDiagcess ? dialogContentContainer.querySelector(".ChemAccess-element svg") : dialogImage;
+        if (!dialog.open || !displayedImage) {
+          return;
+        }
+        const maxWidth = window.innerWidth * 0.9;
+        const maxHeight = window.innerHeight * 0.9;
+        const dialogStyle = getComputedStyle(dialog);
+        const horizontalPadding = parseFloat(dialogStyle.paddingLeft) + parseFloat(dialogStyle.paddingRight);
+        const verticalPadding = parseFloat(dialogStyle.paddingTop) + parseFloat(dialogStyle.paddingBottom);
+        const maxContentWidth = Math.max(0, maxWidth - horizontalPadding);
+        const maxContentHeight = Math.max(0, maxHeight - verticalPadding);
+        const renderedSVG = displayedImage instanceof SVGSVGElement ? displayedImage : displayedImage.querySelector?.("svg");
+        const viewBox = renderedSVG?.viewBox?.baseVal;
+        const intrinsicAspectRatio = viewBox?.width && viewBox?.height ? viewBox.width / viewBox.height : isAsymptote3D && asymptoteCanvas.width && asymptoteCanvas.height ? asymptoteCanvas.width / asymptoteCanvas.height : displayedImage instanceof HTMLImageElement && displayedImage.naturalWidth && displayedImage.naturalHeight ? displayedImage.naturalWidth / displayedImage.naturalHeight : null;
+        let imageWidth = Math.min(maxContentWidth, maxContentHeight * (intrinsicAspectRatio || 1));
+        for (let attempt = 0; attempt < 2; attempt += 1) {
+          dialog.style.width = `${imageWidth + horizontalPadding}px`;
+          displayedImage.style.setProperty("width", `${imageWidth}px`, "important");
+          displayedImage.style.setProperty("max-height", `${maxContentHeight}px`, "important");
+          const imageRect = displayedImage.getBoundingClientRect();
+          if (!imageRect.width || !imageRect.height) {
+            return;
+          }
+          const contentRect = (dialogFigure || dialogContentRoot || displayedImage).getBoundingClientRect();
+          const nonImageHeight = Math.max(0, contentRect.height - imageRect.height);
+          const availableImageHeight = Math.max(0, maxContentHeight - nonImageHeight);
+          const aspectRatio = intrinsicAspectRatio || imageRect.width / imageRect.height;
+          imageWidth = Math.min(imageWidth, availableImageHeight * aspectRatio);
+        }
+        dialog.style.width = `${imageWidth + horizontalPadding}px`;
+        displayedImage.style.setProperty("width", `${imageWidth}px`, "important");
+      };
+      const trigger = document.createElement("button");
+      trigger.type = "button";
+      trigger.classList.add("ptx-image-expand-button");
+      const description = image.getAttribute("alt")?.trim() || (isMermaid ? "Mermaid diagram" : isDiagcess ? "interactive diagram" : isAsymptote ? asymptoteIframe.title?.trim() || "Asymptote diagram" : "");
+      const contentType = isMermaid || isDiagcess || isAsymptote ? "diagram" : "image";
+      trigger.setAttribute("aria-label", description ? `Expand ${contentType}: ${description}` : `Expand ${contentType}`);
+      trigger.setAttribute("title", trigger.getAttribute("aria-label"));
+      trigger.innerHTML = '<span class="material-symbols-outlined">open_in_full</span>';
+      const triggerContainer = imageBox || image.parentElement;
+      triggerContainer.classList.add("ptx-image-dialog-trigger-container");
+      image.after(trigger);
+      image.setAttribute("tabindex", "0");
+      image.setAttribute("role", "button");
+      image.setAttribute("aria-label", trigger.getAttribute("aria-label"));
+      if (isDiagcess) {
+        image.addEventListener("click", (clickEvent) => {
+          clickEvent.preventDefault();
+          clickEvent.stopImmediatePropagation();
+          trigger.click();
+        }, true);
+        image.addEventListener("keydown", (keyEvent) => {
+          keyEvent.stopImmediatePropagation();
+          if (keyEvent.key === "Enter" || keyEvent.key === " ") {
+            keyEvent.preventDefault();
+            trigger.click();
+          }
+        }, true);
+      } else if (isAsymptote) {
+        asymptoteIframe.tabIndex = -1;
+        asymptoteSVG?.setAttribute("aria-hidden", "true");
+        if (isAsymptote3D) {
+          let pointerStart = null;
+          const clickMovementThreshold = 5;
+          asymptoteIframe.contentDocument.addEventListener("pointerdown", (pointerEvent) => {
+            if (pointerEvent.button === 0) {
+              pointerStart = { x: pointerEvent.clientX, y: pointerEvent.clientY };
+            }
+          });
+          asymptoteIframe.contentDocument.addEventListener("pointerup", (pointerEvent) => {
+            if (pointerEvent.button === 0 && pointerStart) {
+              const distance = Math.hypot(
+                pointerEvent.clientX - pointerStart.x,
+                pointerEvent.clientY - pointerStart.y
+              );
+              if (distance <= clickMovementThreshold) {
+                trigger.click();
+              }
+            }
+            pointerStart = null;
+          });
+          asymptoteIframe.contentDocument.addEventListener("pointercancel", () => {
+            pointerStart = null;
+          });
+        } else {
+          asymptoteIframe.contentDocument.addEventListener("click", (clickEvent) => {
+            clickEvent.preventDefault();
+            trigger.click();
+          });
+        }
+        image.addEventListener("click", () => trigger.click());
+        image.addEventListener("keydown", (keyEvent) => {
+          if (keyEvent.key === "Enter" || keyEvent.key === " ") {
+            keyEvent.preventDefault();
+            trigger.click();
+          }
+        });
+      } else {
+        image.addEventListener("click", () => trigger.click());
+        image.addEventListener("keydown", (keyEvent) => {
+          if (keyEvent.key === "Enter" || keyEvent.key === " ") {
+            keyEvent.preventDefault();
+            image.click();
+          }
+        });
+      }
+      trigger.addEventListener("click", () => {
+        refreshDialogContent();
+        requestAnimationFrame(fitDialogToFigure);
+      });
+      window.addEventListener("resize", fitDialogToFigure);
+      new window.PTXDialog(dialog, trigger, { kind: "light-close" });
+    });
+  }
 
   // ../../js/src/pretext-dropdown.js
   var PTXDropdown2 = class {
@@ -888,9 +1121,9 @@
   window.setDarkMode = setDarkMode;
 
   // ../../js/pretext.js
-  function getOffsetTop(e2) {
-    if (!e2) return 0;
-    return getOffsetTop(e2.offsetParent) + e2.offsetTop;
+  function getOffsetTop(e) {
+    if (!e) return 0;
+    return getOffsetTop(e.offsetParent) + e.offsetTop;
   }
   function scrollTocToActive() {
     let fileNameWHash = window.location.href.split("/").pop();
@@ -947,15 +1180,18 @@
       const currentUrl = new URL(window.location.href);
       const sameDocument = linkUrl.origin === currentUrl.origin && linkUrl.pathname === currentUrl.pathname && linkUrl.search === currentUrl.search;
       return sameDocument && !!linkUrl.hash;
-    } catch (e2) {
+    } catch (e) {
       return false;
     }
   }
   window.addEventListener("DOMContentLoaded", function(event2) {
     let tocButton = document.getElementById("ptx-toc-toggle");
-    tocButton.addEventListener("click", (e2) => {
+    if (!tocButton) {
+      return;
+    }
+    tocButton.addEventListener("click", (e) => {
       toggletoc();
-      e2.stopPropagation();
+      e.stopPropagation();
     });
     let ptxSidebar = document.getElementById("ptx-sidebar");
     let sideBarIsHidden = ptxSidebar.classList.contains("hidden") || !ptxSidebar.classList.contains("visible") && ptxSidebar.offsetParent === null;
@@ -974,8 +1210,8 @@
           toggletoc();
         }
       });
-      window.addEventListener("pageshow", (e2) => {
-        if (e2.persisted) {
+      window.addEventListener("pageshow", (e) => {
+        if (e.persisted) {
           ptxSidebar.classList.remove("visible");
           ptxSidebar.classList.add("hidden");
           tocButton.setAttribute("aria-expanded", "false");
@@ -1058,8 +1294,8 @@
         expander.setAttribute("aria-controls", subList.id);
         expander.setAttribute("aria-expanded", "false");
         tocItem.querySelector(".toc-title-box").append(expander);
-        expander.addEventListener("click", (e2) => {
-          toggleTOCItem(expander, e2);
+        expander.addEventListener("click", (e) => {
+          toggleTOCItem(expander, e);
         });
         let isActive = tocItem.classList.contains("contains-active") || tocItem.classList.contains("active");
         let preExpanded = isActive || depth < preexpandedLevels;
@@ -1159,136 +1395,6 @@
       });
     });
   });
-  window.addEventListener(
-    "load",
-    function(event2) {
-      $("body").on("click", ".image-box > img:not(.draw_on_me):not(.mag_popup), .sbspanel > img:not(.draw_on_me):not(.mag_popup), figure > img:not(.draw_on_me):not(.mag_popup), figure > div > img:not(.draw_on_me):not(.mag_popup)", function() {
-        var img_big = document.createElement("div");
-        const content_element = document.getElementById("ptx-content");
-        img_big.setAttribute("class", "mag_popup_container");
-        img_big.innerHTML = `<img src="${$(this).attr("src")}" style="width:100%;" class="mag_popup"/>`;
-        place_to_put_big_img = $(this).parents(".image-box, .sbsrow, figure, li, .cols2 article:nth-of-type(2n)").last();
-        if (place_to_put_big_img.prop("tagName") == "ARTICLE") {
-          place_to_put_big_img = place_to_put_big_img.prev().children().first();
-        }
-        var img_big_parent = place_to_put_big_img[0].parentElement;
-        while (img_big_parent.id !== "ptx-content") {
-          const computed_position = getComputedStyle(img_big_parent).position;
-          if (computed_position !== "static") {
-            break;
-          }
-          img_big_parent = img_big_parent.parentElement;
-        }
-        const content_element_computed_style = getComputedStyle(content_element);
-        const content_padding_left = parseFloat(content_element_computed_style.paddingLeft);
-        const content_padding_right = parseFloat(content_element_computed_style.paddingRight);
-        const img_big_offset = content_element.getBoundingClientRect().left - img_big_parent.getBoundingClientRect().left + content_padding_left;
-        const doc_width = content_element.offsetWidth - content_padding_left - content_padding_right;
-        img_big.setAttribute("style", `width:${doc_width.toString()}px; left:${img_big_offset.toString()}px;`);
-        $(img_big).insertBefore(place_to_put_big_img);
-      });
-      $("body").on("click", "img.mag_popup", function() {
-        this.parentNode.remove();
-      });
-      p_no_id = document.querySelectorAll(".main p:not([id])");
-      for (var n = p_no_id.length - 1; n >= 0; --n) {
-        e = p_no_id[n];
-        if (e.hasAttribute("id")) {
-          continue;
-        }
-        if (e.classList.contains("watermark")) {
-          console.log(e, "skipping the watermark");
-          continue;
-        }
-        prev_p = $(e).prevAll("p");
-        console.log("prev_p", prev_p, "xx");
-        if (prev_p.length == 0) {
-          console.log("   PPP   problem: prev_p has no length:", prev_p);
-          continue;
-        }
-        console.log("which has id", prev_p[0].id);
-        var parts_found = 1;
-        var parts_to_id = [e];
-        for (var i = 0; i < prev_p.length; ++i) {
-          this_previous = prev_p[i];
-          console.log("i", i, "this_previous", this_previous, "id", this_previous.id, "???", this_previous.hasAttribute("id"));
-          if (!this_previous.hasAttribute("id")) {
-            parts_to_id.unshift(this_previous);
-          } else {
-            base_id = this_previous.id;
-            console.log("base_id", base_id);
-            console.log("ready to add id to", parts_to_id);
-            for (var j = 0; j < parts_to_id.length; ++j) {
-              ++parts_found;
-              var next_id = base_id + "-part" + parts_found.toString();
-              console.log("parts_found", parts_found, "next_id", next_id);
-              parts_to_id[j].setAttribute("id", next_id);
-            }
-            break;
-          }
-        }
-      }
-      console.log("adding video popouts");
-      all_iframes = document.querySelectorAll("body iframeXXXX");
-      for (var i = 0; i < all_iframes.length; i++) {
-        this_item = all_iframes[i];
-        this_item_src = this_item.src;
-        if (this_item_src.includes("youtube")) {
-          this_item_id = this_item.id;
-          this_item_width = this_item.width;
-          this_item_height = this_item.height;
-          if (this_item_height < 150) {
-            continue;
-          }
-          console.log("found a youtube video on", this_item_id);
-          var empty_div = document.createElement("div");
-          var this_videomag_container = document.createElement("div");
-          parent_tag = this_item.parentElement.tagName;
-          if (parent_tag == "FIGURE") {
-            this_videomag_container.setAttribute("class", "videobig");
-          } else {
-            this_videomag_container.setAttribute("class", "videobig nofigure");
-          }
-          this_videomag_container.setAttribute("video-id", this_item_id);
-          this_videomag_container.setAttribute("data-width", this_item_width);
-          this_videomag_container.setAttribute("data-height", this_item_height);
-          this_videomag_container.innerHTML = "fit width";
-          this_item.insertAdjacentElement("beforebegin", empty_div);
-          this_item.insertAdjacentElement("beforebegin", this_videomag_container);
-          this_item.insertAdjacentElement("beforebegin", empty_div);
-        }
-      }
-      $(".videobig").click(function() {
-        parent_video_id = this.getAttribute("video-id");
-        console.log("clicked videobig for", parent_video_id);
-        this_video = document.getElementById(parent_video_id);
-        console.log("make big: ", this_video);
-        original_width = this.getAttribute("data-width");
-        original_height = this.getAttribute("data-height");
-        browser_width = $(window).width();
-        width_ratio = browser_width / original_width;
-        console.log("the browser is wider by a factor of", width_ratio);
-        this_video.setAttribute("width", width_ratio * original_width);
-        this_video.setAttribute("height", width_ratio * original_height);
-        this_video.setAttribute("style", "position:relative; left:-260px; z-index:1000");
-        this.setAttribute("class", "videosmall");
-        this.innerHTML = "make small";
-        $(".videosmall").click(function() {
-          console.log("clicked videosmall");
-          parent_video_id = this.getAttribute("video-id");
-          this_video = document.getElementById(parent_video_id);
-          original_width = this.getAttribute("data-width");
-          original_height = this.getAttribute("data-height");
-          this_video.removeAttribute("style");
-          this_video.setAttribute("width", original_width);
-          this_video.setAttribute("height", original_height);
-          this.setAttribute("class", "videobig");
-          this.innerHTML = "fit width";
-        });
-      });
-    },
-    false
-  );
   function process_workspace() {
     console.log("processing workspace");
     MathJax.typesetPromise();
@@ -1352,11 +1458,11 @@
     "load",
     function(event2) {
       document.onkeyup = function(event3) {
-        var e2 = !event3 ? window.event : event3;
-        switch (e2.keyCode) {
+        var e = !event3 ? window.event : event3;
+        switch (e.keyCode) {
           case 13:
             just_hit_escape = false;
-            if ($(document.activeElement).hasClass("workspace")) {
+            if (document.activeElement.classList.contains("workspace")) {
               process_workspace();
             }
           case 27:
@@ -1406,13 +1512,100 @@
       }
     }
   });
+  document.addEventListener("click", (ev) => {
+    const codeBox = ev.target.closest(".clipboardable");
+    if (!navigator.clipboard || !codeBox) return;
+    const button = ev.target.closest(".code-copy");
+    const pre = codeBox.querySelector("pre").cloneNode(true);
+    pre.querySelectorAll(".unselectable").forEach((el2) => el2.remove());
+    const preContent = pre.textContent;
+    navigator.clipboard.writeText(preContent);
+    button.classList.toggle("copied");
+    setTimeout(() => button.classList.toggle("copied"), 1e3);
+  });
+  document.addEventListener("DOMContentLoaded", () => {
+    const elements = document.querySelectorAll(".clipboardable");
+    for (el of elements) {
+      const div = document.createElement("div");
+      div.classList.add("clipboardable");
+      el.classList.remove("clipboardable");
+      el.replaceWith(div);
+      div.insertAdjacentElement("afterbegin", el);
+      div.insertAdjacentHTML("beforeend", `
+    <button class="code-copy" title="Copy code" role="button" aria-label="Copy code" >
+        <span class="copyicon material-symbols-outlined">content_copy</span>
+        <span class="checkmark material-symbols-outlined">check</span>
+    </button>
+            `.trim());
+    }
+  });
+  window.addEventListener("DOMContentLoaded", () => {
+    const userDropdownButton = document.getElementById("ptx-user-dropdown-button");
+    const userDropdownContent = document.getElementById("ptx-user-dropdown-content");
+    if (userDropdownButton && userDropdownContent) {
+      new PTXDropdown(userDropdownContent, userDropdownButton);
+    }
+  });
+
+  // ../../js/src/pretext-printouts.js
   function getPrintout() {
     return document.querySelector(".printout");
+  }
+  function printoutScale() {
+    const printout = getPrintout();
+    if (!printout || !printout.offsetWidth) {
+      return 1;
+    }
+    return printout.getBoundingClientRect().width / printout.offsetWidth || 1;
+  }
+  function layoutRect(element) {
+    const rect = element.getBoundingClientRect();
+    const scale = printoutScale();
+    if (scale === 1) {
+      return rect;
+    }
+    const origin = getPrintout().getBoundingClientRect();
+    return new DOMRect(
+      origin.left + (rect.left - origin.left) / scale,
+      origin.top + (rect.top - origin.top) / scale,
+      rect.width / scale,
+      rect.height / scale
+    );
+  }
+  var PRINTOUT_GUTTER = 36;
+  function fitPrintoutToWindow() {
+    const printout = getPrintout();
+    if (!printout || !printout.offsetWidth) {
+      return;
+    }
+    const root = document.documentElement;
+    const available = root.getBoundingClientRect().width - 2 * PRINTOUT_GUTTER;
+    const scale = Math.max(0.1, Math.min(1, available / printout.offsetWidth));
+    const properties = {
+      "--ptx-printout-scale": String(scale),
+      "--ptx-printout-slack": `${(scale - 1) * printout.offsetHeight}px`
+    };
+    for (const [name, value] of Object.entries(properties)) {
+      if (root.style.getPropertyValue(name) !== value) {
+        root.style.setProperty(name, value);
+      }
+    }
+  }
+  function watchPrintoutFit() {
+    fitPrintoutToWindow();
+    window.addEventListener("resize", fitPrintoutToWindow);
+    if (typeof ResizeObserver !== "undefined") {
+      new ResizeObserver(fitPrintoutToWindow).observe(getPrintout());
+    }
   }
   function flattenParagraphsSections(printout) {
     const paragraphsSections = printout.querySelectorAll("section.paragraphs");
     paragraphsSections.forEach((section) => {
       const parent = section.parentNode;
+      const heading = section.querySelector(":scope > .heading");
+      if (heading) {
+        heading.classList.add("paragraphs-heading");
+      }
       while (section.firstChild) {
         parent.insertBefore(section.firstChild, section);
       }
@@ -1435,6 +1628,50 @@
       Promise.all(promises),
       new Promise((resolve) => setTimeout(resolve, timeoutMs))
     ]);
+  }
+  async function withIframesDetached(fn) {
+    const printout = getPrintout();
+    const parked = [];
+    if (printout) {
+      printout.querySelectorAll("iframe").forEach((iframe) => {
+        const rect = layoutRect(iframe);
+        const placeholder = document.createElement("div");
+        placeholder.className = "iframe-placeholder";
+        placeholder.style.width = rect.width + "px";
+        placeholder.style.height = rect.height + "px";
+        placeholder.style.display = getComputedStyle(iframe).display;
+        iframe.parentNode.insertBefore(placeholder, iframe);
+        iframe.remove();
+        parked.push({ iframe, placeholder });
+      });
+    }
+    try {
+      return await fn();
+    } finally {
+      parked.forEach(({ iframe, placeholder }) => {
+        placeholder.parentNode.insertBefore(iframe, placeholder);
+        placeholder.remove();
+      });
+    }
+  }
+  function isWorkspaceRow(elem) {
+    return elem.classList.contains("workspace") || elem.classList.contains("workspace-container");
+  }
+  function isVisibleWorkspaceRow(elem) {
+    return isWorkspaceRow(elem) && !elem.classList.contains("hidden");
+  }
+  function openingWorkspaceIndex(rows, k) {
+    const suppressing = anySolutionShown();
+    for (let i = k; i < rows.length; i++) {
+      const row = rows[i];
+      const hidden = row.classList.contains("hidden");
+      if (isWorkspaceRow(row)) {
+        if (hidden && suppressing) continue;
+        return i;
+      }
+      if (!hidden) return -1;
+    }
+    return -1;
   }
   function workspaceDivsIn(elem) {
     if (elem.classList.contains("workspace")) {
@@ -1488,6 +1725,22 @@
       });
     }
   }
+  var DEPTH_CLASSES = ["subtask", "subsubtask", "subsubsubtask"];
+  function depthClassForRowOut(owner) {
+    if (owner.classList.contains("subsubtask")) return "subsubsubtask";
+    if (owner.classList.contains("subtask")) return "subsubtask";
+    if (owner.classList.contains("task")) return "subtask";
+    return null;
+  }
+  function moveDepthClass(from, to) {
+    for (const cls of DEPTH_CLASSES) {
+      if (from.classList.contains(cls)) {
+        from.classList.remove(cls);
+        to.classList.add(cls);
+      }
+    }
+  }
+  var blockGroupSeq = 0;
   function flattenSolutionsIn(container) {
     for (const child of [...container.children]) {
       if (child.classList.contains("sidebyside") || child.classList.contains("solutions")) {
@@ -1496,13 +1749,35 @@
       const solutionsBlocks = [...child.querySelectorAll(".solutions")].filter((solutions) => !solutions.closest(".sidebyside"));
       let insertionAnchor = child;
       solutionsBlocks.forEach((solutions) => {
+        const owner = solutions.parentElement;
+        const depthClass = depthClassForRowOut(owner);
+        const group = `bg-${blockGroupSeq++}`;
         const solChildren = [...solutions.children];
         for (let i = solChildren.length - 1; i >= 0; i--) {
           container.insertBefore(solChildren[i], insertionAnchor.nextSibling);
+          if (depthClass) {
+            solChildren[i].classList.add(depthClass);
+          }
         }
         solutions.remove();
         if (solChildren.length > 0) {
           insertionAnchor = solChildren[solChildren.length - 1];
+        }
+        const workspace = owner.querySelector(":scope > .workspace");
+        if (workspace) {
+          container.insertBefore(workspace, insertionAnchor.nextSibling);
+          if (depthClass) {
+            workspace.classList.add(depthClass);
+          }
+          insertionAnchor = workspace;
+        }
+        const questionRow = owner === child ? child : null;
+        const anchors = [questionRow, ...solChildren].filter((el2) => el2 && el2.parentElement === container);
+        if (anchors.length === 0) return;
+        for (const el2 of [...anchors, workspace]) {
+          if (el2 && el2.parentElement === container) {
+            el2.dataset.blockGroup = group;
+          }
         }
       });
     }
@@ -1514,7 +1789,7 @@
       ws.setAttribute("contenteditable", "true");
     });
   }
-  function adjustPrintoutPages() {
+  function adjustPrintoutPages(margins) {
     console.log("*** Adjusting printout pages.");
     const printout = getPrintout();
     if (!printout) {
@@ -1541,61 +1816,185 @@
       nextChild = nextChild.nextSibling;
       lastPage.appendChild(tempChild);
     }
+    const contentHeight = 1056 - (margins.top + margins.bottom);
     pages.forEach((page) => {
       flattenTasksIn(page);
       flattenIntroductionsIn(page);
       flattenSolutionsIn(page);
+      flattenOversizedListsIn(page, contentHeight);
+      flattenOversizedBlocksIn(page, contentHeight);
     });
-    console.log("Moved all content before the first page and after the last page into the respective pages, and split nested tasks, introductions, and solutions for independent repagination.");
+    console.log("Moved all content before the first page and after the last page into the respective pages, and split nested tasks, introductions, solutions, and oversized lists and blocks for independent repagination.");
+    planPageGroups(margins);
+  }
+  function hasPageGroups() {
+    const printout = getPrintout();
+    return !!(printout && printout.querySelector(":scope > .onepage[data-pages]"));
+  }
+  function planPageGroups(margins) {
+    const printout = getPrintout();
+    if (!printout) return;
+    const contentHeight = conservativePageBox(margins).contentHeight;
+    const authoredPages = [...printout.querySelectorAll(":scope > .onepage[data-pages]")];
+    authoredPages.forEach((page) => {
+      const requested = page.dataset.pages;
+      const pageCount = requested === "multiple" ? void 0 : parseInt(requested, 10);
+      if (requested !== "multiple" && !(pageCount > 1)) {
+        return;
+      }
+      [...page.children].filter(isPageFurnitureEl).forEach((el2) => el2.remove());
+      const { blockList, footnoteChrome } = measureRows(printout, [...page.children], margins);
+      const pageBreaks = findPageBreaks(blockList, contentHeight, {
+        allowSqueeze: anySolutionShown(),
+        footnoteChrome,
+        pageCount
+      });
+      const groupPages = buildPages(blockList, pageBreaks);
+      if (groupPages.length === 0) {
+        return;
+      }
+      groupPages.forEach((groupPage, i) => {
+        if (i === 0) {
+          if (page.id) groupPage.id = page.id;
+          groupPage.dataset.pages = requested;
+        } else {
+          groupPage.classList.add("page-continuation");
+        }
+      });
+      page.replaceWith(...groupPages);
+      console.log("Laid out an authored page on", groupPages.length, "sheets; requested:", requested);
+    });
+  }
+  function foldPageGroups(margins) {
+    const printout = getPrintout();
+    if (!printout) return;
+    collapseSpilloverPages(margins);
+    const pages = [...printout.querySelectorAll(":scope > .onepage")];
+    for (let i = pages.length - 1; i >= 1; i--) {
+      const page = pages[i];
+      if (!page.classList.contains("page-continuation")) continue;
+      const contentChildren = [...page.children].filter((c) => !isPageFurnitureEl(c));
+      appendPageContent(pages[i - 1], contentChildren);
+      page.remove();
+    }
+  }
+  function replanPageGroups(margins) {
+    foldPageGroups(margins);
+    planPageGroups(margins);
+    getPrintout().querySelectorAll(":scope > .onepage").forEach((page) => {
+      [...page.children].filter(isPageFurnitureEl).forEach((el2) => el2.remove());
+    });
+    addHeadersAndFootersToPrintout();
+  }
+  function conservativePageBox(margins) {
+    return {
+      paperWidth: 794,
+      // A4 is narrower than Letter's 816
+      contentHeight: 1056 - (margins.top + margins.bottom)
+      // in pixels
+    };
+  }
+  function measureRows(printout, rows, margins) {
+    const { paperWidth: conservativePaperWidth, contentHeight: conservativeContentHeight } = conservativePageBox(margins);
+    printout.style.width = conservativePaperWidth + "px";
+    setInitialWorkspaceHeights(printout);
+    const measuringPage = document.createElement("section");
+    measuringPage.classList.add("onepage");
+    measuringPage.style.width = conservativePaperWidth + "px";
+    measuringPage.style.height = "auto";
+    printout.appendChild(measuringPage);
+    rows.forEach((row) => measuringPage.appendChild(row));
+    const listsSplit = flattenOversizedListsIn(measuringPage, conservativeContentHeight);
+    const blocksSplit = flattenOversizedBlocksIn(measuringPage, conservativeContentHeight);
+    if (listsSplit || blocksSplit) {
+      rows = [...measuringPage.children];
+    }
+    const footnoteMetrics = measureFootnotes(rows, measuringPage);
+    let blockList = [];
+    for (const row of rows) {
+      let blockHeight = getElementTotalHeight(row);
+      if (row.offsetHeight === 0 && !row.classList.contains("hidden")) {
+        console.log("Skipping row with zero height:", row);
+        continue;
+      }
+      let totalWorkspaceHeight = 0;
+      let squeezableHeight = 0;
+      if (workspaceDivsIn(row).length > 0) {
+        totalWorkspaceHeight = getElemWorkspaceHeight(row);
+        squeezableHeight = getElemSqueezableHeight(row);
+      }
+      blockList.push({
+        elem: row,
+        height: blockHeight,
+        workspaceHeight: totalWorkspaceHeight,
+        squeezableHeight,
+        // Set by flattenSolutionsIn() on the rows split out of a single
+        // exercise or task, so findPageBreaks() can tell which rows want
+        // to stay together on one page.  Undefined for rows that were
+        // never split out of anything.
+        group: row.dataset.blockGroup,
+        // A row that *is* a hoisted workspace, as opposed to one that
+        // merely contains a workspace nested inside it.  Such a row is
+        // pure blank writing space, so it must never be what a page
+        // opens with -- see findPageBreaks().  Suppressed writing space
+        // does not count; see isVisibleWorkspaceRow().
+        isWorkspace: isVisibleWorkspaceRow(row),
+        // A currently-hidden hint/answer/solution (see above), which shows
+        // nothing, so a page cannot be said to open with it -- see
+        // findPageBreaks().
+        hidden: row.classList.contains("hidden"),
+        // How much room this row's own footnotes will take at the foot of
+        // whichever page it lands on.  Charged to the row rather than to
+        // the page because that is what makes the cost move with the row:
+        // the DP in findPageBreaks() then accumulates it over exactly the
+        // rows a candidate page holds, with no circularity to resolve.
+        footnoteHeight: footnoteMetrics.heights.get(row) || 0
+      });
+    }
+    measuringPage.remove();
+    printout.style.width = "";
+    return { blockList, footnoteChrome: footnoteMetrics.chrome };
+  }
+  function buildPages(blockList, pageBreaks) {
+    const pages = [];
+    for (let i = 0; i < pageBreaks.length; i++) {
+      const pageDiv = document.createElement("section");
+      pageDiv.classList.add("onepage");
+      const start = pageBreaks[i - 1] || 0;
+      const end = pageBreaks[i];
+      for (let j = start; j < end; j++) {
+        pageDiv.appendChild(blockList[j].elem);
+      }
+      pages.push(pageDiv);
+    }
+    return pages;
   }
   function createPrintoutPages(margins) {
     console.log("*** Creating printout pages with margins:", margins);
-    const conservativeContentHeight = 1056 - (margins.top + margins.bottom);
-    const conservativeContentWidth = 794 - (margins.left + margins.right);
     const printout = getPrintout();
     if (!printout) {
       console.warn("No printout found, exiting createPrintoutPages.");
       return;
     }
-    printout.style.width = conservativeContentWidth + "px";
-    setInitialWorkspaceHeights(printout);
     flattenTasksIn(printout);
     flattenIntroductionsIn(printout);
     flattenSolutionsIn(printout);
-    let rows = [...printout.children];
-    let blockList = [];
-    for (const row of rows) {
-      let blockHeight = getElementTotalHeight(row);
-      if (blockHeight === 0 && !row.classList.contains("hidden")) {
-        console.log("Skipping row with zero height:", row);
-        continue;
-      }
-      let totalWorkspaceHeight = 0;
-      if (workspaceDivsIn(row).length > 0) {
-        totalWorkspaceHeight = getElemWorkspaceHeight(row);
-      }
-      blockList.push({ elem: row, height: blockHeight, workspaceHeight: totalWorkspaceHeight });
-    }
-    const pageBreaks = findPageBreaks(blockList, conservativeContentHeight);
-    printout.style.width = "";
-    for (let i = 0; i < pageBreaks.length; i++) {
-      const pageDiv = document.createElement("section");
-      pageDiv.classList.add("onepage");
+    const { blockList, footnoteChrome } = measureRows(printout, [...printout.children], margins);
+    const pageBreaks = findPageBreaks(blockList, conservativePageBox(margins).contentHeight, {
+      allowSqueeze: anySolutionShown(),
+      footnoteChrome
+    });
+    const pages = buildPages(blockList, pageBreaks);
+    pages.forEach((pageDiv, i) => {
       if (i === 0) {
         pageDiv.classList.add("firstpage");
       }
-      if (i === pageBreaks.length - 1) {
+      if (i === pages.length - 1) {
         pageDiv.classList.add("lastpage");
       }
-      const start = pageBreaks[i - 1] || 0;
-      const end = pageBreaks[i];
-      for (let j = start; j < end; j++) {
-        const row = blockList[j].elem;
-        pageDiv.appendChild(row);
-      }
       printout.appendChild(pageDiv);
-    }
-    for (const child of printout.children) {
+    });
+    for (const child of [...printout.children]) {
       if (!child.classList.contains("onepage")) {
         console.log("Removing old child not in a page:", child);
         printout.removeChild(child);
@@ -1603,7 +2002,7 @@
     }
   }
   function getPageContentBottom(page) {
-    const pRect = page.getBoundingClientRect();
+    const pRect = layoutRect(page);
     const paddingBottom = parseFloat(getComputedStyle(page).paddingBottom) || 0;
     return pRect.bottom - paddingBottom;
   }
@@ -1611,7 +2010,7 @@
     const pages = document.querySelectorAll(".onepage");
     for (const page of pages) {
       for (const child of page.children) {
-        const r = child.getBoundingClientRect();
+        const r = layoutRect(child);
         if (r.bottom > getPageContentBottom(page) + 1) {
           return true;
         }
@@ -1619,23 +2018,47 @@
     }
     return false;
   }
+  function hideWidowedWorkspaces() {
+    const printout = getPrintout();
+    if (!printout) return;
+    const stranding = anySolutionShown();
+    printout.querySelectorAll(".workspace, .workspace-container").forEach((ws) => ws.classList.remove("hidden"));
+    printout.querySelectorAll(":scope > .onepage").forEach((page) => {
+      const rows = [...page.children].filter((c) => !isPageFurnitureEl(c));
+      const questionGroupsOnPage = new Set(
+        rows.filter((r) => !isWorkspaceRow(r)).map((r) => r.dataset.blockGroup).filter(Boolean)
+      );
+      for (const row of rows) {
+        if (!isWorkspaceRow(row) || !row.dataset.blockGroup) continue;
+        if (stranding && !questionGroupsOnPage.has(row.dataset.blockGroup)) {
+          console.log("Hiding workspace stranded from its question:", row);
+          row.classList.add("hidden");
+        }
+      }
+    });
+  }
   function adjustWorkspaceOrRepaginate({ paperSize, margins, fullRecompute = false }) {
-    adjustWorkspaceToFitPage({ paperSize, margins });
-    if (pageOverflows()) {
+    const squeezed = adjustWorkspaceToFitPage({ paperSize, margins });
+    const squeezedTooFar = squeezed && holdsAuthoredWorkspace();
+    if (pageOverflows() || squeezedTooFar) {
       if (fullRecompute) {
         resetPrintoutPagination(margins);
       } else {
+        if (squeezedTooFar) {
+          setInitialWorkspaceHeights();
+        }
         addSpilloverPages(margins);
       }
       adjustWorkspaceToFitPage({ paperSize, margins });
     }
+    hideWidowedWorkspaces();
   }
   function unwrapOnepages() {
     const printout = getPrintout();
     if (!printout) return;
     const pages = [...printout.querySelectorAll(":scope > .onepage")];
     pages.forEach((page) => {
-      page.querySelectorAll(":scope > .first-page-header, :scope > .running-header, :scope > .first-page-footer, :scope > .running-footer").forEach((hf) => hf.remove());
+      [...page.children].filter(isPageFurnitureEl).forEach((el2) => el2.remove());
       while (page.firstChild) {
         printout.insertBefore(page.firstChild, page);
       }
@@ -1647,20 +2070,35 @@
     createPrintoutPages(margins);
     addHeadersAndFootersToPrintout();
   }
-  function isHeaderFooterEl(el2) {
-    return el2.classList.contains("first-page-header") || el2.classList.contains("running-header") || el2.classList.contains("first-page-footer") || el2.classList.contains("running-footer");
+  function isPageTailEl(el2) {
+    return el2.classList.contains("footnotes") || el2.classList.contains("first-page-footer") || el2.classList.contains("running-footer");
+  }
+  function isPageFurnitureEl(el2) {
+    return el2.classList.contains("first-page-header") || el2.classList.contains("running-header") || isPageTailEl(el2);
+  }
+  function isLegalSplit(contentChildren, index) {
+    const row = contentChildren[index];
+    const prev = contentChildren[index - 1];
+    const opensWithWorkspace = openingWorkspaceIndex(contentChildren, index) !== -1;
+    const splitsGroup = !!(row.dataset.blockGroup && row.dataset.blockGroup === prev.dataset.blockGroup);
+    return !opensWithWorkspace && !splitsGroup;
   }
   function addSpilloverPages(margins) {
     const printout = getPrintout();
     if (!printout) return;
+    printout.querySelectorAll(":scope > .onepage > .footnotes").forEach((block) => {
+      block.style.marginTop = "";
+    });
     let pages = [...printout.querySelectorAll(":scope > .onepage")];
     for (let i = 0; i < pages.length; i++) {
       const page = pages[i];
-      const contentChildren = [...page.children].filter((c) => !isHeaderFooterEl(c));
+      const contentChildren = [...page.children].filter((c) => !isPageFurnitureEl(c));
+      const footnotes = [...page.children].find((c) => c.classList.contains("footnotes"));
+      const contentBottom = getPageContentBottom(page) - (footnotes ? getElementTotalHeight(footnotes) : 0);
       let overflowStartIndex = -1;
       for (let j = 0; j < contentChildren.length; j++) {
-        const r = contentChildren[j].getBoundingClientRect();
-        if (r.bottom > getPageContentBottom(page) + 1) {
+        const r = layoutRect(contentChildren[j]);
+        if (r.bottom > contentBottom + 1) {
           overflowStartIndex = j;
           break;
         }
@@ -1669,6 +2107,29 @@
       if (overflowStartIndex === 0) {
         if (contentChildren.length <= 1) continue;
         overflowStartIndex = 1;
+        let opening = openingWorkspaceIndex(contentChildren, overflowStartIndex);
+        while (opening !== -1) {
+          overflowStartIndex = opening + 1;
+          opening = openingWorkspaceIndex(contentChildren, overflowStartIndex);
+        }
+        if (overflowStartIndex >= contentChildren.length) continue;
+      } else {
+        let candidate = overflowStartIndex;
+        while (candidate > 0 && !isLegalSplit(contentChildren, candidate)) {
+          candidate--;
+        }
+        if (candidate > 0) {
+          overflowStartIndex = candidate;
+        } else {
+          candidate = overflowStartIndex + 1;
+          while (candidate < contentChildren.length && !isLegalSplit(contentChildren, candidate)) {
+            candidate++;
+          }
+          if (candidate >= contentChildren.length) {
+            continue;
+          }
+          overflowStartIndex = candidate;
+        }
       }
       const overflowElems = contentChildren.slice(overflowStartIndex);
       const newPage = document.createElement("section");
@@ -1679,17 +2140,17 @@
       }
       overflowElems.forEach((el2) => newPage.appendChild(el2));
       page.parentNode.insertBefore(newPage, page.nextSibling);
-      [...page.children].filter(isHeaderFooterEl).forEach((hf) => hf.remove());
+      [...page.children].filter(isPageFurnitureEl).forEach((hf) => hf.remove());
       pages.splice(i + 1, 0, newPage);
     }
     printout.querySelectorAll(":scope > .onepage").forEach((p) => {
-      [...p.children].filter(isHeaderFooterEl).forEach((hf) => hf.remove());
+      [...p.children].filter(isPageFurnitureEl).forEach((hf) => hf.remove());
     });
     addHeadersAndFootersToPrintout();
   }
   function appendPageContent(page, children2) {
-    const footer = [...page.children].find((c) => c.classList.contains("first-page-footer") || c.classList.contains("running-footer"));
-    children2.forEach((c) => page.insertBefore(c, footer || null));
+    const tail = [...page.children].find(isPageTailEl);
+    children2.forEach((c) => page.insertBefore(c, tail || null));
   }
   function collapseSpilloverPages(margins) {
     const printout = getPrintout();
@@ -1699,7 +2160,7 @@
       const page = pages[i];
       if (!page.classList.contains("spillover")) continue;
       const prevPage = pages[i - 1];
-      const contentChildren = [...page.children].filter((c) => !isHeaderFooterEl(c));
+      const contentChildren = [...page.children].filter((c) => !isPageFurnitureEl(c));
       appendPageContent(prevPage, contentChildren);
       if (page.classList.contains("lastpage")) {
         prevPage.classList.add("lastpage");
@@ -1707,9 +2168,300 @@
       page.remove();
     }
     printout.querySelectorAll(":scope > .onepage").forEach((p) => {
-      [...p.children].filter(isHeaderFooterEl).forEach((hf) => hf.remove());
+      [...p.children].filter(isPageFurnitureEl).forEach((hf) => hf.remove());
     });
     addHeadersAndFootersToPrintout();
+  }
+  function isListChunkStart(elem, list) {
+    return list.tagName === "DL" ? elem.tagName === "DT" : elem.tagName === "LI";
+  }
+  function isListEl(elem) {
+    return elem.tagName === "OL" || elem.tagName === "UL" || elem.tagName === "DL";
+  }
+  function splittableListsIn(row) {
+    const candidates = isListEl(row) ? [row] : [...row.querySelectorAll("ol, ul, dl")];
+    return candidates.filter(
+      (list) => !list.closest(".sidebyside") && !(list !== row && list.parentElement.closest("ol, ul, dl")) && ![...list.classList].some((cls) => /^cols\d+$/.test(cls))
+    );
+  }
+  function hoistListOut(container, child, list) {
+    const isRowItself = list === child;
+    const depthClass = isRowItself ? null : depthClassForRowOut(child);
+    const tail = [];
+    for (let node = list; node !== child; node = node.parentElement) {
+      for (let sib = node.nextElementSibling; sib; sib = sib.nextElementSibling) {
+        tail.push(sib);
+      }
+    }
+    const pieces = [];
+    let piece = null;
+    let itemNumber = parseInt(list.getAttribute("start"), 10) || 1;
+    for (const item of [...list.children]) {
+      if (isListChunkStart(item, list) || piece === null) {
+        piece = document.createElement(list.tagName);
+        piece.className = list.className;
+        piece.classList.add("split-list");
+        if (list.tagName === "OL") {
+          piece.setAttribute("start", String(itemNumber));
+        }
+        itemNumber++;
+        pieces.push(piece);
+      }
+      piece.appendChild(item);
+    }
+    if (pieces.length === 0) return;
+    list.parentNode.insertBefore(pieces[0], list);
+    list.remove();
+    if (!isRowItself) {
+      child.classList.add("split-block");
+    }
+    let anchor = isRowItself ? pieces[0] : child;
+    for (const row of [...pieces.slice(1), ...tail]) {
+      container.insertBefore(row, anchor.nextSibling);
+      if (depthClass) {
+        row.classList.add(depthClass);
+      }
+      anchor = row;
+    }
+  }
+  function flattenOversizedListsIn(container, pageHeight) {
+    let split = false;
+    for (const child of [...container.children]) {
+      if (getElementTotalHeight(child) <= pageHeight) continue;
+      const lists = splittableListsIn(child);
+      if (lists.length === 0) continue;
+      for (let i = lists.length - 1; i >= 0; i--) {
+        hoistListOut(container, child, lists[i]);
+      }
+      split = true;
+    }
+    return split;
+  }
+  var SPLITTABLE_BLOCK_SELECTOR = "article, .born-hidden-knowl, .born-hidden-knowl > div, .solution-like, .knowl__content, .para.logical, ol, ul, dl";
+  function isSplittableBlock(element) {
+    return element.matches(SPLITTABLE_BLOCK_SELECTOR) && !element.closest(".sidebyside") && ![...element.classList].some((className) => /^cols\d+$/.test(className)) && ![...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim() !== "");
+  }
+  function getUnsqueezableHeight(element) {
+    return getElementTotalHeight(element) - getElemSqueezableHeight(element);
+  }
+  function measureAsShown(row, measure) {
+    const solutionTypes = ".hint, .answer, .solution";
+    const hidden = row.matches(solutionTypes) ? [row, ...row.querySelectorAll(solutionTypes)].filter((element) => element.classList.contains("hidden")) : [];
+    hidden.forEach((element) => element.classList.remove("hidden"));
+    try {
+      return measure();
+    } finally {
+      hidden.forEach((element) => element.classList.add("hidden"));
+    }
+  }
+  function blockUnitsIn(element, pageHeight) {
+    const units = [];
+    for (const child of element.children) {
+      if (getUnsqueezableHeight(child) > pageHeight && isSplittableBlock(child)) {
+        units.push(...blockUnitsIn(child, pageHeight));
+      } else {
+        units.push(child);
+      }
+    }
+    return units;
+  }
+  function isHeading(element) {
+    return /^H[1-6]$/.test(element.tagName) || element.classList.contains("heading");
+  }
+  function blockPiecesFrom(units) {
+    const pieces = [];
+    let leading = [];
+    for (const unit of units) {
+      const invisible = unit.offsetHeight === 0;
+      if (isHeading(unit) || invisible && (pieces.length === 0 || leading.length > 0)) {
+        leading.push(unit);
+      } else if ((invisible || isWorkspaceRow(unit) || unit.tagName === "DD") && pieces.length > 0 && leading.length === 0) {
+        pieces[pieces.length - 1].push(unit);
+      } else {
+        pieces.push([...leading, unit]);
+        leading = [];
+      }
+    }
+    if (leading.length > 0) {
+      if (pieces.length > 0) {
+        pieces[pieces.length - 1].push(...leading);
+      } else {
+        pieces.push(leading);
+      }
+    }
+    return pieces;
+  }
+  function partialCopyOf(element) {
+    const copy = element.cloneNode(false);
+    copy.removeAttribute("id");
+    delete copy.dataset.blockGroup;
+    return copy;
+  }
+  function hoistBlockPiecesOut(container, row, pieces) {
+    row.classList.add("split-block");
+    const itemNumbers = /* @__PURE__ */ new Map();
+    const orderedLists = [...row.querySelectorAll("ol")];
+    if (row.tagName === "OL") {
+      orderedLists.push(row);
+    }
+    for (const list of orderedLists) {
+      let itemNumber = parseInt(list.getAttribute("start"), 10) || 1;
+      for (const item of list.children) {
+        if (item.tagName === "LI") {
+          itemNumbers.set(item, itemNumber++);
+        }
+      }
+    }
+    const authoredMargins = /* @__PURE__ */ new Map();
+    for (const unit of pieces.flat()) {
+      const style = getComputedStyle(unit);
+      authoredMargins.set(unit, { top: style.marginTop, bottom: style.marginBottom });
+    }
+    const emptied = /* @__PURE__ */ new Set();
+    const lastPartOf = /* @__PURE__ */ new Map();
+    const firstCopyOf = /* @__PURE__ */ new Map();
+    const continuationOf = (element) => {
+      const previousPart = lastPartOf.get(element) || element;
+      const copy = partialCopyOf(previousPart);
+      previousPart.style.marginBottom = "0";
+      previousPart.style.paddingBottom = "0";
+      copy.style.marginTop = "0";
+      copy.style.paddingTop = "0";
+      lastPartOf.set(element, copy);
+      if (!firstCopyOf.has(element)) {
+        firstCopyOf.set(element, copy);
+      }
+      return copy;
+    };
+    let anchor = row;
+    for (const piece of pieces.slice(1)) {
+      const copies = /* @__PURE__ */ new Map();
+      const continuation = continuationOf(row);
+      continuation.classList.add("split-continuation");
+      copies.set(row, continuation);
+      const copyOf = (element) => {
+        if (!copies.has(element)) {
+          const copy = continuationOf(element);
+          copyOf(element.parentElement).appendChild(copy);
+          copies.set(element, copy);
+        }
+        return copies.get(element);
+      };
+      for (const unit of piece) {
+        const parent = unit.parentElement;
+        copyOf(parent).appendChild(unit);
+        emptied.add(parent);
+      }
+      for (const copy of copies.values()) {
+        const firstItem = copy.firstElementChild;
+        if (copy.tagName === "OL" && firstItem && itemNumbers.has(firstItem)) {
+          copy.setAttribute("start", String(itemNumbers.get(firstItem)));
+        }
+      }
+      container.insertBefore(continuation, anchor.nextSibling);
+      anchor = continuation;
+    }
+    for (const element of emptied) {
+      let node = element;
+      while (node && node !== row && node.parentElement && node.children.length === 0 && node.textContent.trim() === "") {
+        const parent = node.parentElement;
+        node.remove();
+        if (firstCopyOf.has(node)) {
+          firstCopyOf.get(node).style.marginTop = node.style.marginTop;
+          firstCopyOf.get(node).style.paddingTop = node.style.paddingTop;
+        }
+        node = parent;
+      }
+    }
+    for (const [unit, authored] of authoredMargins) {
+      const style = getComputedStyle(unit);
+      if (style.marginTop !== authored.top) {
+        unit.style.marginTop = authored.top;
+      }
+      if (style.marginBottom !== authored.bottom) {
+        unit.style.marginBottom = authored.bottom;
+      }
+    }
+  }
+  function flattenOversizedBlocksIn(container, pageHeight) {
+    let split = false;
+    for (const child of [...container.children]) {
+      if (!isSplittableBlock(child)) continue;
+      const pieces = measureAsShown(child, () => {
+        if (getUnsqueezableHeight(child) <= pageHeight) return [];
+        return blockPiecesFrom(blockUnitsIn(child, pageHeight));
+      });
+      if (pieces.length < 2) continue;
+      hoistBlockPiecesOut(container, child, pieces);
+      split = true;
+    }
+    return split;
+  }
+  function footnoteDetailsIn(root) {
+    return [...root.querySelectorAll("details.ptx-footnote")].filter((fn) => !fn.closest(".hidden"));
+  }
+  function footnoteMark(details) {
+    const sup = details.querySelector(".ptx-footnote__number sup");
+    return sup ? sup.textContent.trim() : "";
+  }
+  function buildFootnoteItem(details) {
+    const item = document.createElement("div");
+    item.classList.add("footnote-item");
+    const number = document.createElement("sup");
+    number.classList.add("footnote-item__number");
+    number.textContent = footnoteMark(details);
+    item.appendChild(number);
+    const contents = details.querySelector(".ptx-footnote__contents");
+    if (contents) {
+      const clone = contents.cloneNode(true);
+      clone.removeAttribute("id");
+      clone.querySelectorAll("[id]").forEach((el2) => el2.removeAttribute("id"));
+      clone.classList.remove("ptx-footnote__contents");
+      clone.classList.add("footnote-item__contents");
+      item.appendChild(clone);
+    }
+    return item;
+  }
+  function buildFootnotesBlock(detailsList) {
+    const block = document.createElement("div");
+    block.classList.add("footnotes");
+    detailsList.forEach((details) => block.appendChild(buildFootnoteItem(details)));
+    return block;
+  }
+  function rebuildFootnotes() {
+    const printout = getPrintout();
+    if (!printout) return;
+    printout.querySelectorAll(":scope > .onepage > .footnotes").forEach((block) => block.remove());
+    printout.querySelectorAll(":scope > .onepage").forEach((page) => {
+      const notes = footnoteDetailsIn(page);
+      if (notes.length === 0) return;
+      appendPageContent(page, [buildFootnotesBlock(notes)]);
+    });
+  }
+  function measureFootnotes(rows, measuringPage) {
+    const heights = /* @__PURE__ */ new Map();
+    const owners = [];
+    for (const row of rows) {
+      for (const details of footnoteDetailsIn(row)) {
+        owners.push({ details, row });
+      }
+    }
+    if (owners.length === 0) return { heights, chrome: 0 };
+    const probe = buildFootnotesBlock(owners.map((o) => o.details));
+    measuringPage.appendChild(probe);
+    let itemTotal = 0;
+    [...probe.children].forEach((item, i) => {
+      const height = getElementTotalHeight(item);
+      itemTotal += height;
+      const row = owners[i].row;
+      heights.set(row, (heights.get(row) || 0) + height);
+    });
+    const chrome = Math.max(0, getElementTotalHeight(probe) - itemTotal);
+    probe.remove();
+    return { heights, chrome };
+  }
+  function markBlankHeaderFooterBox(box) {
+    box.classList.toggle("blank", box.textContent.trim() === "" && !box.querySelector("img"));
   }
   function addHeadersAndFootersToPrintout() {
     const printout = getPrintout();
@@ -1717,6 +2469,7 @@
       console.warn("No printout found, exiting addHeadersAndFootersToPrintout.");
       return;
     }
+    rebuildFootnotes();
     const pages = printout.querySelectorAll(".onepage");
     pages.forEach((page, index) => {
       const isFirstPage = index === 0;
@@ -1775,11 +2528,16 @@
       };
       const elements = document.querySelectorAll(selectorMap[key]);
       elements.forEach((elem) => {
+        markBlankHeaderFooterBox(elem);
         elem.addEventListener("input", () => {
           localStorage.setItem(key, elem.innerHTML);
+          markBlankHeaderFooterBox(elem);
         });
       });
     });
+  }
+  function workspaceChangeFor(room) {
+    return room - 1;
   }
   function adjustWorkspaceToFitPage({ paperSize, margins }) {
     console.log("*** Adjusting workspace to fit page size:", paperSize, "with margins:", margins);
@@ -1800,6 +2558,10 @@
     }
     const paperContentHeight = paperHeight - (margins.top + margins.bottom);
     setInitialWorkspaceHeights();
+    document.querySelectorAll(".onepage > .footnotes").forEach((block) => {
+      block.style.marginTop = "";
+    });
+    let squeezed = false;
     const pages = document.querySelectorAll(".onepage");
     pages.forEach((page) => {
       console.log("Adjusting workspace height for page:", page);
@@ -1812,17 +2574,36 @@
         totalWorkspaceHeight += getElemWorkspaceHeight(row);
       }
       if (totalWorkspaceHeight === 0) {
+        const footnotes = [...page.children].find((c) => c.classList.contains("footnotes"));
+        if (footnotes) {
+          const gap = getPageContentBottom(page) - layoutRect(footnotes).bottom - 1;
+          if (gap > 0) {
+            const baseMargin = parseFloat(getComputedStyle(footnotes).marginTop) || 0;
+            footnotes.style.marginTop = baseMargin + gap + "px";
+          }
+        }
         console.log("No workspaces on this page, skipping workspace adjustment.");
         page.style.width = "";
         return;
       }
-      const extraHeight = paperContentHeight - totalContentHeight;
+      const room = paperContentHeight - totalContentHeight;
+      if (room < -1) {
+        squeezed = true;
+      }
+      const extraHeight = workspaceChangeFor(room);
       console.log("Extra height to distribute across workspaces:", extraHeight, "px.");
-      const workspaceAdjustmentFactor = (totalWorkspaceHeight + extraHeight) / totalWorkspaceHeight;
+      let scalableHeight = totalWorkspaceHeight;
+      if (extraHeight < 0) {
+        scalableHeight = 0;
+        for (const row of rows) {
+          scalableHeight += getElemSqueezableHeight(row);
+        }
+      }
+      const workspaceAdjustmentFactor = scalableHeight > 0 ? Math.max(0, (scalableHeight + extraHeight) / scalableHeight) : 1;
       console.log("Workspace adjustment factor for page:", workspaceAdjustmentFactor);
       const pageWorkspaces = page.querySelectorAll(".workspace");
       pageWorkspaces.forEach((ws) => {
-        const originalHeight = ws.offsetHeight;
+        const originalHeight = layoutRect(ws).height;
         const newHeight = originalHeight * workspaceAdjustmentFactor;
         ws.style.height = newHeight + "px";
       });
@@ -1832,12 +2613,16 @@
     if (wasHighlighted) {
       toggleWorkspaceHighlight(true);
     }
+    return squeezed;
   }
   function getElementTotalHeight(elem) {
+    if (elem.getClientRects().length === 0) {
+      return 0;
+    }
     const style = getComputedStyle(elem);
     const marginTop = parseFloat(style.marginTop);
     const marginBottom = parseFloat(style.marginBottom);
-    const height = elem.offsetHeight;
+    const height = layoutRect(elem).height;
     return height + marginTop + marginBottom;
   }
   function getElemWorkspaceHeight(elem) {
@@ -1848,7 +2633,7 @@
         const workspaces2 = panel.querySelectorAll(".workspace");
         let totalHeight2 = 0;
         workspaces2.forEach((workspace) => {
-          const workspaceHeight = workspace.offsetHeight;
+          const workspaceHeight = layoutRect(workspace).height;
           if (workspaceHeight) {
             totalHeight2 += workspaceHeight;
           }
@@ -1872,48 +2657,189 @@
     const workspaces = workspaceDivsIn(elem);
     let totalHeight = 0;
     workspaces.forEach((ws) => {
-      const workspaceHeight = ws.offsetHeight;
+      const workspaceHeight = layoutRect(ws).height;
       if (workspaceHeight) {
         totalHeight += workspaceHeight;
       }
     });
     return totalHeight / columns;
   }
-  function findPageBreaks(rows, pageHeight) {
+  function getElemSqueezableHeight(elem) {
+    if (!elem.classList.contains("sidebyside") && !elem.classList.contains("exercisegroup")) {
+      return getElemWorkspaceHeight(elem);
+    }
+    const workspaces = [...elem.querySelectorAll(".workspace")];
+    if (workspaces.length === 0) return 0;
+    const heights = workspaces.map((ws) => ws.style.height);
+    const full = layoutRect(elem).height;
+    workspaces.forEach((ws) => {
+      ws.style.height = "1px";
+    });
+    const emptied = layoutRect(elem).height;
+    workspaces.forEach((ws, k) => {
+      ws.style.height = heights[k];
+    });
+    return Math.max(0, full - emptied);
+  }
+  var GROUP_BREAK_PENALTY_PAGES = 1;
+  var SQUEEZE_COST_SCALE = 0.25;
+  var DEAD_SPACE_EXPONENT = 0.75;
+  function anySolutionShown() {
+    const printout = getPrintout();
+    if (!printout) return false;
+    return [...printout.querySelectorAll(".hint, .answer, .solution")].some((el2) => !el2.closest(".hidden"));
+  }
+  function deadSpaceCost(slack, pageHeight, isLastPage) {
+    if (isLastPage) return 0;
+    return pageHeight ** 2 * (slack / pageHeight) ** DEAD_SPACE_EXPONENT;
+  }
+  function pageCost({ pageHeight, naturalHeight, workspaceHeight, squeezableHeight, splitsGroup, allowSqueeze, squeezeIsForced, isLastPage }) {
+    const groupPenalty = splitsGroup ? GROUP_BREAK_PENALTY_PAGES * pageHeight ** 2 : 0;
+    if (naturalHeight <= pageHeight) {
+      const slack = pageHeight - naturalHeight;
+      if (workspaceHeight > 0) {
+        return slack ** 2 + groupPenalty;
+      }
+      return deadSpaceCost(slack, pageHeight, isLastPage) + groupPenalty;
+    }
+    if (!allowSqueeze && !squeezeIsForced) {
+      return Infinity;
+    }
+    const squeeze = naturalHeight - pageHeight;
+    if (squeeze > squeezableHeight) {
+      return Infinity;
+    }
+    return SQUEEZE_COST_SCALE * squeeze ** 2 + groupPenalty;
+  }
+  function findPageBreaks(rows, pageHeight, { allowSqueeze = false, footnoteChrome = 0, pageCount } = {}) {
     console.log("*** Finding page breaks for", rows.length, "rows with page height:", pageHeight);
+    const options = { allowSqueeze, footnoteChrome };
+    if (!pageCount) {
+      return planPages(rows, pageHeight, options).pageBreaks;
+    }
+    if (pageCount <= rows.length) {
+      const exact = planPages(rows, pageHeight, { ...options, pageCount });
+      if (exact.feasible) {
+        return exact.pageBreaks;
+      }
+    }
+    return fixedPageCountFallback(rows, pageHeight, pageCount, options);
+  }
+  function fixedPageCountFallback(rows, pageHeight, pageCount, options) {
+    const squeezed = { ...options, allowSqueeze: true };
+    let plan = { feasible: false };
+    for (let count = Math.min(pageCount, rows.length); !plan.feasible && count >= 1; count--) {
+      if (count < pageCount) {
+        plan = planPages(rows, pageHeight, { ...options, pageCount: count });
+      }
+      if (!plan.feasible) {
+        plan = planPages(rows, pageHeight, { ...squeezed, pageCount: count });
+      }
+    }
+    if (!plan.feasible) {
+      plan = planPages(rows, pageHeight, options);
+    }
+    if (plan.pageBreaks.length === pageCount) {
+      console.log("A page only fits on", pageCount, "sheets with its writing space squeezed.");
+    } else {
+      console.warn("A page cannot be laid out on exactly", pageCount, "sheets; using", plan.pageBreaks.length, "instead.");
+    }
+    return plan.pageBreaks;
+  }
+  function planPages(rows, pageHeight, { allowSqueeze = false, footnoteChrome = 0, pageCount } = {}) {
     let pageBreaks = [];
+    const opensWithWorkspace = Array(rows.length + 1).fill(false);
+    for (let k = rows.length - 1; k >= 0; k--) {
+      opensWithWorkspace[k] = rows[k].hidden ? opensWithWorkspace[k + 1] : rows[k].isWorkspace;
+    }
+    const opensWithNothing = Array(rows.length + 1).fill(false);
+    for (let k = rows.length - 1; k >= 0; k--) {
+      opensWithNothing[k] = rows[k].hidden && (k === rows.length - 1 || opensWithNothing[k + 1]);
+    }
+    const illegalStart = (k) => opensWithWorkspace[k] || opensWithNothing[k];
+    const nextLegalStart = (i) => {
+      let k = i + 1;
+      while (k < rows.length && illegalStart(k)) k++;
+      return k;
+    };
+    const fillLayer = (minCost2, nextPageBreak2, restCost) => {
+      for (let i = rows.length - 1; i >= 0; i--) {
+        let cumulativeHeight = 0;
+        let cumulativeWorkspaceHeight = 0;
+        let cumulativeSqueezableHeight = 0;
+        let cumulativeFootnoteHeight = 0;
+        let tallestRow = 0;
+        for (let j = i; j < rows.length; j++) {
+          cumulativeHeight += rows[j].height;
+          cumulativeWorkspaceHeight += rows[j].workspaceHeight;
+          cumulativeSqueezableHeight += rows[j].squeezableHeight;
+          cumulativeFootnoteHeight += rows[j].footnoteHeight || 0;
+          const footnotesHeight = cumulativeFootnoteHeight > 0 ? cumulativeFootnoteHeight + footnoteChrome : 0;
+          const rowWithNotes = rows[j].footnoteHeight ? rows[j].height + rows[j].footnoteHeight + footnoteChrome : rows[j].height;
+          tallestRow = Math.max(tallestRow, rowWithNotes);
+          const next = rows[j + 1];
+          const thisPage = pageCost({
+            pageHeight,
+            naturalHeight: cumulativeHeight + footnotesHeight,
+            workspaceHeight: cumulativeWorkspaceHeight,
+            squeezableHeight: cumulativeSqueezableHeight,
+            splitsGroup: !!(next && rows[j].group && rows[j].group === next.group),
+            allowSqueeze,
+            squeezeIsForced: tallestRow > pageHeight,
+            isLastPage: j === rows.length - 1
+          });
+          if (thisPage === Infinity) {
+            if (j === i) {
+              console.log("Row", i, "exceeds page height by itself, setting as its own page.");
+              nextPageBreak2[i] = nextLegalStart(i);
+              minCost2[i] = pageCount ? restCost[nextPageBreak2[i]] : 0;
+            }
+            break;
+          }
+          if (illegalStart(j + 1)) continue;
+          const cost = thisPage + restCost[j + 1];
+          if (cost < minCost2[i]) {
+            minCost2[i] = cost;
+            nextPageBreak2[i] = j + 1;
+          }
+        }
+        if (nextPageBreak2[i] === -1) {
+          const end = nextLegalStart(i);
+          nextPageBreak2[i] = end;
+          minCost2[i] = restCost[end];
+        }
+      }
+    };
+    if (pageCount) {
+      const noPages = Array(rows.length + 1).fill(Infinity);
+      noPages[rows.length] = 0;
+      const costs = [noPages];
+      const breaks = [null];
+      for (let p = 1; p <= pageCount; p++) {
+        costs.push(Array(rows.length + 1).fill(Infinity));
+        breaks.push(Array(rows.length).fill(-1));
+        fillLayer(costs[p], breaks[p], costs[p - 1]);
+      }
+      if (rows.length === 0 || costs[pageCount][0] === Infinity) {
+        return { pageBreaks, feasible: false };
+      }
+      let nextPage2 = 0;
+      for (let p = pageCount; p >= 1; p--) {
+        nextPage2 = breaks[p][nextPage2];
+        pageBreaks.push(nextPage2);
+      }
+      return { pageBreaks, feasible: true };
+    }
     let minCost = Array(rows.length + 1).fill(Infinity);
     minCost[rows.length] = 0;
     let nextPageBreak = Array(rows.length).fill(-1);
-    for (let i = rows.length - 1; i >= 0; i--) {
-      let cumulativeHeight = 0;
-      let cumulativeWorkspaceHeight = 0;
-      for (let j = i; j < rows.length; j++) {
-        cumulativeHeight += rows[j].height;
-        cumulativeWorkspaceHeight += rows[j].workspaceHeight;
-        if (cumulativeHeight > pageHeight) {
-          if (j === i) {
-            console.log("Row", i, "exceeds page height by itself, setting as its own page.");
-            minCost[i] = 0;
-            nextPageBreak[i] = i + 1;
-            break;
-          } else {
-            break;
-          }
-        }
-        const cost = (pageHeight - cumulativeHeight) ** 2 + minCost[j + 1];
-        if (cost < minCost[i]) {
-          minCost[i] = cost;
-          nextPageBreak[i] = j + 1;
-        }
-      }
-    }
+    fillLayer(minCost, nextPageBreak, minCost);
     let nextPage = 0;
     while (nextPage < rows.length) {
       pageBreaks.push(nextPageBreak[nextPage]);
       nextPage = nextPageBreak[nextPage];
     }
-    return pageBreaks;
+    return { pageBreaks, feasible: true };
   }
   function setPageGeometryCSS({ paperSize, margins }) {
     console.log("*** Setting page geometry CSS for paper size:", paperSize, "with margins:", margins);
@@ -1948,24 +2874,32 @@
         document.querySelectorAll(".workspace").forEach((workspace) => {
           const container = document.createElement("div");
           container.classList.add("workspace-container");
-          container.style.height = window.getComputedStyle(workspace).height;
+          container.style.position = "relative";
           const original = document.createElement("div");
           original.classList.add("original-workspace");
           const originalHeight = workspace.getAttribute("data-space") || "0px";
           original.setAttribute("title", "Author-specified workspace height (" + originalHeight + ")");
           original.style.height = originalHeight;
+          original.style.position = "absolute";
+          original.style.top = "0";
+          original.style.left = "0";
           container.appendChild(original);
+          if (workspace.dataset.blockGroup) {
+            container.dataset.blockGroup = workspace.dataset.blockGroup;
+          }
+          moveDepthClass(workspace, container);
+          workspace.parentNode.insertBefore(container, workspace);
+          container.appendChild(workspace);
           if (original.offsetHeight > workspace.offsetHeight) {
             original.classList.add("warning");
           }
-          workspace.parentNode.insertBefore(container, workspace);
-          container.appendChild(workspace);
         });
       }
     } else {
       document.body.classList.remove("highlight-workspace");
       document.querySelectorAll(".workspace-container").forEach((container) => {
         const workspace = container.querySelector(".workspace");
+        moveDepthClass(container, workspace);
         container.parentNode.insertBefore(workspace, container);
         container.remove();
       });
@@ -1991,7 +2925,7 @@
         }).catch((err) => {
           throw err;
         });
-      } catch (e2) {
+      } catch (e) {
         const radio = document.querySelector(`input[name="papersize"][value="letter"]`);
         if (radio) radio.checked = true;
       }
@@ -2025,10 +2959,17 @@
     const themeStylesheetHref = themeStylesheetLink ? themeStylesheetLink.getAttribute("href") : null;
     if (themeStylesheetHref) {
       const printStylesheetHref = themeStylesheetHref.replace(/theme.*\.css/, "print-worksheet.css");
-      themeStylesheetLink.setAttribute("href", printStylesheetHref);
-      await new Promise((resolve) => {
-        themeStylesheetLink.addEventListener("load", resolve, { once: true });
+      const printStylesheetLink = document.createElement("link");
+      printStylesheetLink.setAttribute("rel", "stylesheet");
+      printStylesheetLink.setAttribute("type", "text/css");
+      const stylesheetSettled = new Promise((resolve) => {
+        printStylesheetLink.addEventListener("load", resolve, { once: true });
+        printStylesheetLink.addEventListener("error", resolve, { once: true });
       });
+      printStylesheetLink.setAttribute("href", printStylesheetHref);
+      themeStylesheetLink.after(printStylesheetLink);
+      await stylesheetSettled;
+      themeStylesheetLink.remove();
     }
     let printableSection = document.getElementById(printableSectionID);
     if (!printableSection) {
@@ -2044,15 +2985,18 @@
     existingSections.forEach((sec) => ptxContent.removeChild(sec));
     ptxContent.appendChild(printableSection);
   }
+  function solutionTypeHiddenByDefault(solutionType) {
+    return solutionType === "answer" || solutionType === "solution";
+  }
   function solutionTypeHidden(solutionType) {
     const stored = localStorage.getItem(`hide-${solutionType}`);
     if (stored !== null) {
       return stored === "true";
     }
-    return solutionType === "answer" || solutionType === "solution";
+    return solutionTypeHiddenByDefault(solutionType);
   }
   async function rewriteSolutions() {
-    var born_hidden_knowls = document.querySelectorAll(".printout details");
+    var born_hidden_knowls = document.querySelectorAll(".printout details:not(.ptx-footnote)");
     born_hidden_knowls.forEach(function(detail) {
       const summary = detail.querySelector("summary");
       const content2 = detail.innerHTML.replace(summary.outerHTML, "");
@@ -2097,7 +3041,7 @@
     }
   }
   function pageLayoutSignature() {
-    return [...document.querySelectorAll(".onepage")].map((page) => Math.round(page.getBoundingClientRect().height)).join(",");
+    return [...document.querySelectorAll(".onepage")].map((page) => Math.round(layoutRect(page).height)).join(",");
   }
   async function pollUntilSettled(settle, { timeoutMs = 2e3, intervalMs = 100, stableTicks = 3 } = {}) {
     const deadline = Date.now() + timeoutMs;
@@ -2123,22 +3067,105 @@
         elem.classList.remove("hidden");
       }
     });
-    if (hidden) {
+    await withIframesDetached(async () => {
+      if (hidden) {
+        collapseSpilloverPages(margins);
+        adjustWorkspaceOrRepaginate({ paperSize, margins, fullRecompute: false });
+        await pollUntilSettled(() => {
+          collapseSpilloverPages(margins);
+          adjustWorkspaceOrRepaginate({ paperSize, margins, fullRecompute: false });
+        });
+      } else {
+        if (printTextChanged()) {
+          collapseSpilloverPages(margins);
+        }
+        adjustWorkspaceOrRepaginate({ paperSize, margins, fullRecompute: false });
+        await pollUntilSettled(() => {
+          if (pageOverflows()) {
+            addSpilloverPages(margins);
+            adjustWorkspaceToFitPage({ paperSize, margins });
+          }
+        });
+      }
+    });
+  }
+  var PRINT_TEXT_OPTIONS = [
+    { name: "fontSize", selectId: "ptx-print-font-size", storageKey: "print-font-size" },
+    { name: "lineSpacing", selectId: "ptx-print-line-spacing", storageKey: "print-line-spacing" },
+    { name: "letterSpacing", selectId: "ptx-print-letter-spacing", storageKey: "print-letter-spacing" },
+    { name: "font", selectId: "ptx-print-font", storageKey: "print-font" }
+  ];
+  function readPrintTextChoices() {
+    const choices = {};
+    for (const option of PRINT_TEXT_OPTIONS) {
+      const select = document.getElementById(option.selectId);
+      choices[option.name] = select ? select.value : "";
+    }
+    return choices;
+  }
+  function setPrintTextChoices(printout, { fontSize, lineSpacing, letterSpacing, font }) {
+    if (fontSize) {
+      printout.style.setProperty("--ptx-print-font-size", `${fontSize}pt`);
+    } else {
+      printout.style.removeProperty("--ptx-print-font-size");
+    }
+    if (lineSpacing) {
+      printout.style.setProperty("--ptx-print-line-height", lineSpacing);
+    } else {
+      printout.style.removeProperty("--ptx-print-line-height");
+    }
+    if (letterSpacing) {
+      printout.dataset.printLetterSpacing = letterSpacing;
+    } else {
+      delete printout.dataset.printLetterSpacing;
+    }
+    if (font) {
+      printout.dataset.printFont = font;
+    } else {
+      delete printout.dataset.printFont;
+    }
+  }
+  function appliedPrintTextChoices(printout) {
+    return {
+      fontSize: printout.style.getPropertyValue("--ptx-print-font-size").replace(/pt$/, ""),
+      lineSpacing: printout.style.getPropertyValue("--ptx-print-line-height"),
+      letterSpacing: printout.dataset.printLetterSpacing || "",
+      font: printout.dataset.printFont || ""
+    };
+  }
+  function printTextChanged() {
+    const printout = getPrintout();
+    if (!printout) return false;
+    return Object.values(appliedPrintTextChoices(printout)).some((choice) => choice !== "");
+  }
+  function holdsAuthoredWorkspace() {
+    return printTextChanged() && !anySolutionShown();
+  }
+  async function printFontsLoaded(printout) {
+    if (!document.fonts) return;
+    const style = getComputedStyle(printout);
+    try {
+      await Promise.all(["normal", "bold", "italic"].map((variant) => document.fonts.load(`${variant} ${style.fontSize} ${style.fontFamily}`)));
+    } catch (err) {
+      console.warn("Could not load the printout's font; measuring with what is available:", err);
+    }
+    await document.fonts.ready;
+  }
+  async function applyPrintTextChoices(choices, { paperSize, margins }) {
+    const printout = getPrintout();
+    if (!printout) return;
+    const applied = appliedPrintTextChoices(printout);
+    if (PRINT_TEXT_OPTIONS.every((option) => choices[option.name] === applied[option.name])) return;
+    setPrintTextChoices(printout, choices);
+    await printFontsLoaded(printout);
+    await withIframesDetached(async () => {
       collapseSpilloverPages(margins);
       adjustWorkspaceOrRepaginate({ paperSize, margins, fullRecompute: false });
       await pollUntilSettled(() => {
         collapseSpilloverPages(margins);
         adjustWorkspaceOrRepaginate({ paperSize, margins, fullRecompute: false });
       });
-    } else {
-      adjustWorkspaceOrRepaginate({ paperSize, margins, fullRecompute: false });
-      await pollUntilSettled(() => {
-        if (pageOverflows()) {
-          addSpilloverPages(margins);
-          adjustWorkspaceToFitPage({ paperSize, margins });
-        }
-      });
-    }
+    });
   }
   window.addEventListener("DOMContentLoaded", async function(event2) {
     const urlParams = new URLSearchParams(window.location.search);
@@ -2151,6 +3178,7 @@
         console.warn("Nothing to preview for printpreview=" + printableSectionID + "; leaving the page as it is.");
         return;
       }
+      watchPrintoutFit();
       const hasAuthoredPages = document.querySelectorAll(".onepage").length > 0;
       const marginList = (printout.getAttribute("data-margins") || "").split(" ");
       const margins = {
@@ -2160,6 +3188,13 @@
         bottom: toPixels(marginList[2] || "0.75in"),
         left: toPixels(marginList[3] || "0.75in")
       };
+      const printOptionsButton = document.getElementById("ptx-print-options-button");
+      const printOptionsPopup = document.getElementById("ptx-print-options-popup");
+      if (printOptionsButton && printOptionsPopup && window.PTXDialog) {
+        new window.PTXDialog(printOptionsPopup, printOptionsButton, {
+          closeButton: document.getElementById("ptx-print-options-close-button")
+        });
+      }
       await rewriteSolutions();
       let paperSize = getPaperSize();
       if (paperSize) {
@@ -2177,6 +3212,7 @@
       papersizeRadios.forEach((radio) => {
         radio.addEventListener("change", function() {
           if (this.checked) {
+            paperSize = this.value;
             document.body.classList.remove("a4", "letter");
             document.body.classList.add(this.value);
             localStorage.setItem("papersize", this.value);
@@ -2208,6 +3244,14 @@
       if (hideSolutionsOptions && !hideSolutionsOptions.querySelector(".hide-option:not(.hidden)")) {
         hideSolutionsOptions.classList.add("hidden");
       }
+      for (const option of PRINT_TEXT_OPTIONS) {
+        const select = document.getElementById(option.selectId);
+        if (!select) continue;
+        select.value = localStorage.getItem(option.storageKey) || "";
+        if (select.selectedIndex === -1) {
+          select.value = "";
+        }
+      }
       const printoutSection = getPrintout();
       if (printoutSection) {
         flattenParagraphsSections(printoutSection);
@@ -2219,7 +3263,14 @@
         await MathJax.typesetPromise([getPrintout()]);
       }
       if (hasAuthoredPages) {
-        adjustPrintoutPages();
+        adjustPrintoutPages(margins);
+        if (hasPageGroups()) {
+          pendingSettle = (async () => {
+            await new Promise((r) => setTimeout(r, 300));
+            replanPageGroups(margins);
+            adjustWorkspaceOrRepaginate({ paperSize, margins, fullRecompute: false });
+          })();
+        }
       } else {
         createPrintoutPages(margins);
         pendingSettle = (async () => {
@@ -2272,6 +3323,25 @@
           }
         }
       });
+      const applyTextChoices = () => {
+        const choices = readPrintTextChoices();
+        for (const option of PRINT_TEXT_OPTIONS) {
+          if (choices[option.name]) {
+            localStorage.setItem(option.storageKey, choices[option.name]);
+          } else {
+            localStorage.removeItem(option.storageKey);
+          }
+        }
+        return applyPrintTextChoices(choices, { paperSize, margins });
+      };
+      pendingSettle = pendingSettle.then(applyTextChoices);
+      for (const option of PRINT_TEXT_OPTIONS) {
+        const select = document.getElementById(option.selectId);
+        if (!select) continue;
+        select.addEventListener("change", () => {
+          pendingSettle = pendingSettle.then(applyTextChoices);
+        });
+      }
       const highlightWorkspaceCheckbox = document.getElementById("highlight-workspace-checkbox");
       if (highlightWorkspaceCheckbox) {
         if (workspaceDivsIn(printout).length === 0) {
@@ -2286,41 +3356,36 @@
           toggleWorkspaceHighlight(highlightWorkspaceCheckbox.checked);
         }
       }
+      const resetButton = document.getElementById("ptx-print-options-reset-button");
+      if (resetButton) {
+        resetButton.addEventListener("click", () => {
+          pendingSettle = pendingSettle.then(async () => {
+            const offByDefault = ["first-page-header", "running-header", "first-page-footer", "running-footer"].map((hf) => document.getElementById(`print-${hf}-checkbox`)).concat(highlightWorkspaceCheckbox);
+            for (const checkbox of offByDefault) {
+              if (checkbox && checkbox.checked) {
+                checkbox.checked = false;
+                checkbox.dispatchEvent(new Event("change"));
+              }
+            }
+            for (const option of PRINT_TEXT_OPTIONS) {
+              const select = document.getElementById(option.selectId);
+              if (select) select.value = "";
+            }
+            await applyTextChoices();
+            for (const solutionType of ["hint", "answer", "solution"]) {
+              const checkbox = document.getElementById(`hide-${solutionType}-checkbox`);
+              if (!checkbox || !printout.querySelector(`.${solutionType}`)) continue;
+              const hidden = solutionTypeHiddenByDefault(solutionType);
+              localStorage.setItem(`hide-${solutionType}`, hidden);
+              if (checkbox.checked !== hidden) {
+                checkbox.checked = hidden;
+                await applySolutionVisibility(solutionType, hidden, { paperSize, margins });
+              }
+            }
+          });
+        });
+      }
       console.log("finished adjusting workspace");
-    }
-  });
-  document.addEventListener("click", (ev) => {
-    const codeBox = ev.target.closest(".clipboardable");
-    if (!navigator.clipboard || !codeBox) return;
-    const button = ev.target.closest(".code-copy");
-    const pre = codeBox.querySelector("pre").cloneNode(true);
-    pre.querySelectorAll(".unselectable").forEach((el2) => el2.remove());
-    const preContent = pre.textContent;
-    navigator.clipboard.writeText(preContent);
-    button.classList.toggle("copied");
-    setTimeout(() => button.classList.toggle("copied"), 1e3);
-  });
-  document.addEventListener("DOMContentLoaded", () => {
-    const elements = document.querySelectorAll(".clipboardable");
-    for (el of elements) {
-      const div = document.createElement("div");
-      div.classList.add("clipboardable");
-      el.classList.remove("clipboardable");
-      el.replaceWith(div);
-      div.insertAdjacentElement("afterbegin", el);
-      div.insertAdjacentHTML("beforeend", `
-    <button class="code-copy" title="Copy code" role="button" aria-label="Copy code" >
-        <span class="copyicon material-symbols-outlined">content_copy</span>
-        <span class="checkmark material-symbols-outlined">check</span>
-    </button>
-            `.trim());
-    }
-  });
-  window.addEventListener("DOMContentLoaded", () => {
-    const userDropdownButton = document.getElementById("ptx-user-dropdown-button");
-    const userDropdownContent = document.getElementById("ptx-user-dropdown-content");
-    if (userDropdownButton && userDropdownContent) {
-      new PTXDropdown(userDropdownContent, userDropdownButton);
     }
   });
 

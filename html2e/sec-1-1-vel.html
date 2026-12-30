@@ -17,9 +17,18 @@
 <title>AC How do we measure velocity?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
+<link rel="stylesheet" href="_static/pretext/fonts/material-symbols-outlined.css">
 <link href="_static/pretext/css/theme.css" rel="stylesheet" type="text/css">
-<link href="_static/pretext/css/ol-markers.css" rel="stylesheet" type="text/css">
+<style>
+@counter-style ptx-marker-1 { system: extends lower-alpha; prefix: ''; suffix: '. '; }
+@counter-style ptx-marker-2 { system: extends upper-alpha; prefix: ''; suffix: ' '; }
+@counter-style ptx-marker-3 { system: extends decimal; prefix: ''; suffix: '. '; }
+@counter-style ptx-marker-4 { system: extends lower-roman; prefix: ''; suffix: '. '; }
+@counter-style ptx-marker-5 { system: extends upper-alpha; prefix: ''; suffix: '. '; }
+@counter-style ptx-marker-6 { system: extends lower-roman; prefix: '('; suffix: ') '; }
+@counter-style ptx-marker-7 { system: extends lower-roman; prefix: ''; suffix: ') '; }
+@counter-style ptx-marker-0 { system: extends lower-alpha; prefix: '('; suffix: ') '; }
+</style>
 <script type="module">import { startMathJax } from './_static/pretext/js/dist/mathjax_startup.js';
 startMathJax({
 hasWebworkReps: true,
@@ -28,7 +37,7 @@ isReact: false,
 htmlPresentation: false,
 lang: "en-US",
 });
-</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script><meta name="Keywords" content="Authored in PreTeXt">
+</script><script defer data-pretext-mathjax="true" onerror="this.dataset.loadFailed = 'true';" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script><meta name="Keywords" content="Authored in PreTeXt">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta property="og:type" content="book">
 <meta name="twitter:title" content="Active Calculus">
@@ -37,8 +46,8 @@ lang: "en-US",
 <meta name="twitter:description" content="2nd Ed">
 <meta property="og:description" content="2nd Ed">
 <meta name="twitter:card" content="summary">
-<script src="_static/pretext/js/jquery.min.js"></script><script src="_static/pretext/js/dist/pretext-core.js?v=2.49"></script><script src="_static/pretext/js/dist/pretext-read-aloud.js?v=2.49"></script><!--** eBookCongig is necessary to configure interactive       **-->
-<!--** Runestone components to run locally in reader's browser **-->
+<script src="_static/pretext/js/jquery.min.js"></script><script src="_static/pretext/js/dist/pretext-core.js?v=2.60"></script><script src="_static/pretext/js/dist/pretext-read-aloud.js?v=2.60"></script><!--** eBookConfig configures Runestone components to run      **-->
+<!--** locally in the reader's browser                         **-->
 <!--** No external communication:                              **-->
 <!--**     log level is 0, Runestone Services are disabled     **-->
 <script type="text/javascript">
@@ -49,25 +58,13 @@ eBookConfig.course = 'PTX_Course_Title_Here';
 eBookConfig.basecourse = 'PTX_Base_Course';
 eBookConfig.isLoggedIn = false;
 eBookConfig.email = '';
-eBookConfig.isInstructor = false;
 eBookConfig.logLevel = 0;
 eBookConfig.username = '';
-eBookConfig.readings = null;
-eBookConfig.activities = null;
-eBookConfig.downloadsEnabled = false;
-eBookConfig.allow_pairs = false;
 eBookConfig.enableScratchAC = false;
-eBookConfig.build_info = "";
-eBookConfig.python3 = null;
-eBookConfig.runestone_version = '8.2.4';
-eBookConfig.jobehost = '';
-eBookConfig.proxyuri_runs = '';
-eBookConfig.proxyuri_files = '';
-eBookConfig.enable_chatcodes =  false;
+eBookConfig.runestone_version = '8.4.8';
 </script>
 <!--*** Runestone Services ***-->
-<script src="_static/prefix-runtime.40bd1420d3277749.bundle.js"></script><script src="_static/prefix-926.5c7038c8ef173faf.bundle.js"></script><script src="_static/prefix-runestone.b388362b5f43738a.bundle.js"></script><link rel="stylesheet" type="text/css" href="_static/prefix-926.229729d09512acc9.css">
-<link rel="stylesheet" type="text/css" href="_static/prefix-runestone.8086b62682b271d1.css">
+<script src="_static/prefix-runtime.192da8b8aa8af17e.bundle.js"></script><script src="_static/prefix-23.7d27cb317c36911a.bundle.js"></script><script src="_static/prefix-runestone.e435badf01969432.bundle.js"></script><link rel="stylesheet" type="text/css" href="_static/prefix-runestone.7bf230f34dbe9689.css">
 <script src="_static/pretext/js/dist/lti_iframe_resizer.js"></script><script src="_static/pretext/js/dist/pretext-webwork.js"></script><script src="https://webwork-dev.uleth.ca/webwork2_files/node_modules/iframe-resizer/js/iframeResizer.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/lunr.js/2.3.9/lunr.min.js" integrity="sha512-4xUl/d6D6THrAnXAwGajXkoWaeMNwEKK4iNfq5DotEbLPAfk6FSxSP3ydNxqDgCw1c/0Z1Jg6L8h2j+++9BZmg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script><script src="lunr-pretext-search-index.js" async=""></script><script src="_static/pretext/js/dist/pretext_search.js"></script><!--knowl.js code controls Sage Cells within knowls--><script>sagecellEvalName='Evaluate (Sage)';
 </script>
 </head>
@@ -1227,36 +1224,60 @@ eBookConfig.enable_chatcodes =  false;
 <div class="print-preview-header">
 <h2 class="print-preview">Print preview</h2>
 <div class="print-controls">
-<div class="print-controls-toggles">
-<form class="papersize-select" id="papersize-select">
-<span class="name">Paper size</span><label><input type="radio" name="papersize" value="a4">A4
-        </label><label><input type="radio" name="papersize" value="letter">Letter
-        </label>
-</form>
-<details class="print-options"><summary>Additional printing options</summary><div class="hide-solutions-options">
-<div class="hide-option">
-<label for="hide-hint-checkbox">Hide hints</label><input type="checkbox" id="hide-hint-checkbox">
+<button type="button" id="ptx-print-options-button" class="ptx-print-options-button button" title="Printing options"><span class="icon material-symbols-outlined" aria-hidden="true">&#xf6f1;</span><span class="name">Printing options</span></button><dialog class="ptx-dialog ptx-print-options-popup" id="ptx-print-options-popup"><div class="ptx-print-options-popup-controls">
+<h2 class="heading">Printing options</h2>
+<button type="button" class="ptx-print-options-close-button button" id="ptx-print-options-close-button" title="Close"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe5cd;</span></button>
 </div>
-<div class="hide-option">
-<label for="hide-answer-checkbox">Hide answers</label><input type="checkbox" id="hide-answer-checkbox">
+<div class="ptx-print-options-group">
+<div class="print-option-row papersize-select" id="papersize-select" role="radiogroup" aria-labelledby="ptx-print-papersize-label">
+<span class="print-option-label" id="ptx-print-papersize-label"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe873;</span><span>Paper size</span></span><span class="papersize-choices"><label><input type="radio" name="papersize" value="a4"><span>A4</span></label><label><input type="radio" name="papersize" value="letter"><span>Letter</span></label></span>
 </div>
-<div class="hide-option">
-<label for="hide-solution-checkbox">Hide solutions</label><input type="checkbox" id="hide-solution-checkbox">
+<div class="print-option-row">
+<label for="ptx-print-font-size"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe245;</span><span>Font size</span></label><select id="ptx-print-font-size"><option value="10">10 pt</option>
+<option value="" selected>11 pt (standard)</option>
+<option value="12">12 pt</option>
+<option value="14">14 pt</option>
+<option value="16">16 pt</option>
+<option value="18">18 pt</option>
+<option value="20">20 pt</option></select>
+</div>
+<div class="print-option-row">
+<label for="ptx-print-line-spacing"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe240;</span><span>Line spacing</span></label><select id="ptx-print-line-spacing"><option value="1.15">1.15</option>
+<option value="" selected>1.35 (standard)</option>
+<option value="1.5">1.5</option>
+<option value="1.75">1.75</option>
+<option value="2">2</option>
+<option value="2.5">2.5</option></select>
+</div>
+<div class="print-option-row">
+<label for="ptx-print-letter-spacing"><span class="icon material-symbols-outlined" aria-hidden="true">&#xf773;</span><span>Letter spacing</span></label><select id="ptx-print-letter-spacing"><option value="" selected>Standard</option>
+<option value="wide">Wide</option>
+<option value="wider">Wider</option>
+<option value="widest">Widest</option></select>
+</div>
+<div class="print-option-row">
+<label for="ptx-print-font"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe167;</span><span>Font</span></label><select id="ptx-print-font"><option value="" selected>Serif (standard)</option>
+<option value="sans-serif">Sans serif</option>
+<option value="hyperlegible">Atkinson Hyperlegible</option>
+<option value="lexend">Lexend</option>
+<option value="andika">Andika</option></select>
 </div>
 </div>
-<div class="header-footer-options">
+<div class="ptx-print-options-group hide-solutions-options">
+<div class="hide-option"><label for="hide-hint-checkbox"><input type="checkbox" id="hide-hint-checkbox"><span>Hide hints</span></label></div>
+<div class="hide-option"><label for="hide-answer-checkbox"><input type="checkbox" id="hide-answer-checkbox"><span>Hide answers</span></label></div>
+<div class="hide-option"><label for="hide-solution-checkbox"><input type="checkbox" id="hide-solution-checkbox"><span>Hide solutions</span></label></div>
+</div>
+<div class="ptx-print-options-group header-footer-options">
 <div class="header-option">
-<span class="title">Print headers</span><label>First page<input type="checkbox" id="print-first-page-header-checkbox" checked></label><label>Running<input type="checkbox" id="print-running-header-checkbox" checked></label>
+<span class="title">Print headers</span><label><input type="checkbox" id="print-first-page-header-checkbox" checked><span>First page</span></label><label><input type="checkbox" id="print-running-header-checkbox" checked><span>Running</span></label>
 </div>
 <div class="footer-option">
-<span class="title">Print footers</span><label>First page<input type="checkbox" id="print-first-page-footer-checkbox" checked></label><label>Running<input type="checkbox" id="print-running-footer-checkbox" checked></label>
+<span class="title">Print footers</span><label><input type="checkbox" id="print-first-page-footer-checkbox" checked><span>First page</span></label><label><input type="checkbox" id="print-running-footer-checkbox" checked><span>Running</span></label>
 </div>
 </div>
-<div class="highlight-workspace-option">
-<label for="highlight-workspace-checkbox">Highlight workspace</label><input type="checkbox" id="highlight-workspace-checkbox">
-</div></details>
-</div>
-<button class="print-button" title="Print" onClick="window.print()"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe8ad;</span><span class="name">Print</span></button>
+<div class="ptx-print-options-group highlight-workspace-option"><label for="highlight-workspace-checkbox"><input type="checkbox" id="highlight-workspace-checkbox"><span>Highlight workspace</span></label></div>
+<div class="ptx-print-options-group"><button type="button" class="ptx-print-options-reset-button button" id="ptx-print-options-reset-button"><span class="icon material-symbols-outlined" aria-hidden="true">&#xf053;</span><span class="name">Reset All</span></button></div></dialog><button class="print-button" title="Print" onClick="window.print()"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe8ad;</span><span class="name">Print</span></button>
 </div>
 </div>
 <section class="section" id="sec-1-1-vel">
@@ -1305,7 +1326,7 @@ eBookConfig.enable_chatcodes =  false;
 <article class="task exercise-like" id="PA-1-1-task-0"><h5 class="heading"><span class="codenumber">(a)</span></h5>
 <div class="para" id="PA-1-1-task-0-1-1">Construct a graph of <span class="process-math">\(y = s(t)\)</span> on the time interval <span class="process-math">\(0 \le t \le 3\text{.}\)</span> Label at least six distinct points on the graph, including the three points showing when the ball was released, when the ball reaches its highest point, and when the ball lands.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#PA-1-1-task-0-1-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
 </div> <div class="image-box" style="width: 43%; margin-left: 28.5%; margin-right: 28.5%;">
-<img src="external/images/1_3_Act3.svg" role="img" class="contained" alt="described in detail following the image" aria-describedby="PA-1-1-task-0-1-2-description"><details class="image-description" aria-live="polite"><summary title="details"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe88e;</span></summary><div id="PA-1-1-task-0-1-2-description">
+<img src="external/images/1_3_Act3.svg" role="img" class="contained" alt="described in detail following the image" aria-describedby="PA-1-1-task-0-1-2-description"><details class="image-description" aria-live="polite"><summary title="details"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe88e;</span></summary><div id="PA-1-1-task-0-1-2-description" style="width: 186.05%; margin-left: -43.02%;">
 <div class="para" id="PA-1-1-task-0-1-2-1-1">A blank set of coordinate axes and accompanying grid is provided.  The <span class="process-math">\(t\)</span>-axis is horizontal and the <span class="process-math">\(y\)</span>-axis is vertical.  The grid is <span class="process-math">\(6\)</span> units wide and <span class="process-math">\(6\)</span> units tall, but no scale is provided; the focus of the grid is on the first quadrant.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#PA-1-1-task-0-1-2-1-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
 </div>
 </div></details>
@@ -1341,7 +1362,7 @@ AV_{[0.5,1]} = \frac{s(1) - s(0.5)}{1-0.5}\text{.}
 <h2 class="heading hide-type">
 <span class="type">Subsection</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">1.1.2</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Position and average velocity</span>
 </h2>
-<div class="para" id="sec-1-1-vel-4-2">Any moving object has a <em class="emphasis">position</em>  that can be considered a function of <em class="emphasis">time</em>. When the motion is along a straight line, the position is given by a single variable, which we denote by <span class="process-math">\(s(t)\text{.}\)</span> For example, <span class="process-math">\(s(t)\)</span> might give the mile marker of a car traveling on a straight highway at time <span class="process-math">\(t\)</span> in hours. Similarly, the function <span class="process-math">\(s\)</span> described in <a href="sec-1-1-vel.html#PA-1-1" class="xref" data-knowl="./knowl/xref/PA-1-1.html" data-reveal-label="Reveal" data-close-label="Close" title="Preview Activity 1.1.1">Preview Activity 1.1.1</a> is a position function, where position is measured vertically relative to the ground.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#sec-1-1-vel-4-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+<div class="para" id="sec-1-1-vel-4-2">Any moving object has a <em class="emphasis">position</em> that can be considered a function of <em class="emphasis">time</em>. When the motion is along a straight line, the position is given by a single variable, which we denote by <span class="process-math">\(s(t)\text{.}\)</span> For example, <span class="process-math">\(s(t)\)</span> might give the mile marker of a car traveling on a straight highway at time <span class="process-math">\(t\)</span> in hours. Similarly, the function <span class="process-math">\(s\)</span> described in <a href="sec-1-1-vel.html#PA-1-1" class="xref" data-knowl="./knowl/xref/PA-1-1.html" data-reveal-label="Reveal" data-close-label="Close" title="Preview Activity 1.1.1">Preview Activity 1.1.1</a> is a position function, where position is measured vertically relative to the ground.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#sec-1-1-vel-4-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
 </div>
 <div class="para" id="sec-1-1-vel-4-3">On any time interval, a moving object also has an <em class="emphasis">average velocity</em>. For example, to compute a car’s average velocity we divide the number of miles traveled by the time elapsed, which gives the velocity in <em class="emphasis">miles per hour</em>. Similarly, the value of <span class="process-math">\(AV_{[0.5,1]}\)</span> in <a href="sec-1-1-vel.html#PA-1-1" class="xref" data-knowl="./knowl/xref/PA-1-1.html" data-reveal-label="Reveal" data-close-label="Close" title="Preview Activity 1.1.1">Preview Activity 1.1.1</a> gave the average velocity of the ball on the time interval <span class="process-math">\([0.5,1]\text{,}\)</span> measured in feet per second.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#sec-1-1-vel-4-3" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
 </div>
@@ -1349,7 +1370,7 @@ AV_{[0.5,1]} = \frac{s(1) - s(0.5)}{1-0.5}\text{.}
 </div>
 <article class="assemblage assemblage-like" id="sec-1-1-vel-4-5"><h3 class="heading"><span class="title">Average Velocity.</span></h3>
 <div class="para logical" id="sec-1-1-vel-4-5-2">
-<div class="para">For an object moving in a straight line with position function <span class="process-math">\(s(t)\text{,}\)</span> the  <em class="emphasis">average velocity of the object on the interval from <span class="process-math">\(t = a\)</span> to <span class="process-math">\(t = b\)</span></em>, denoted <span class="process-math">\(AV_{[a,b]}\text{,}\)</span> is given by the formula</div>
+<div class="para">For an object moving in a straight line with position function <span class="process-math">\(s(t)\text{,}\)</span> the <em class="emphasis">average velocity of the object on the interval from <span class="process-math">\(t = a\)</span> to <span class="process-math">\(t = b\)</span></em>, denoted <span class="process-math">\(AV_{[a,b]}\text{,}\)</span> is given by the formula</div>
 <div class="displaymath process-math" id="sec-1-1-vel-4-5-2-5">
 \begin{equation*}
 AV_{[a,b]} = \frac{s(b)-s(a)}{b-a}\text{.}
@@ -1373,7 +1394,7 @@ AV_{[a,b]} = \frac{s(b)-s(a)}{b-a}\text{.}
 <div class="para" id="act-1-1-1-1-1">The following questions concern the position function given by <span class="process-math">\(s(t) = 64 - 16(t-1)^2\text{,}\)</span> considered in <a href="sec-1-1-vel.html#PA-1-1" class="xref" data-knowl="./knowl/xref/PA-1-1.html" data-reveal-label="Reveal" data-close-label="Close" title="Preview Activity 1.1.1">Preview Activity 1.1.1</a>, and plotted in the given figure.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#act-1-1-1-1-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
 </div>
 <div class="image-box" style="width: 32%; margin-left: 34%; margin-right: 34%;">
-<img src="external/images/1_1_Act1.svg" role="img" class="contained" alt="described in detail following the image" aria-describedby="act-1-1-1-1-2-description"><details class="image-description" aria-live="polite"><summary title="details"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe88e;</span></summary><div id="act-1-1-1-1-2-description">
+<img src="external/images/1_1_Act1.svg" role="img" class="contained" alt="described in detail following the image" aria-describedby="act-1-1-1-1-2-description"><details class="image-description" aria-live="polite"><summary title="details"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe88e;</span></summary><div id="act-1-1-1-1-2-description" style="width: 250%; margin-left: -75%;">
 <div class="para" id="act-1-1-1-1-2-1-1">A plot of <span class="process-math">\(s(t) = 64 - 16(t-1)^2\)</span> on the interval <span class="process-math">\(0 \lt t \lt 1.2\)</span> is shown.  On the horizontal axis, there are tick marks every <span class="process-math">\(0.4\)</span> units at <span class="process-math">\(0.4\text{,}\)</span> <span class="process-math">\(0.8\text{,}\)</span> and <span class="process-math">\(1.2\text{.}\)</span>  On the vertical axis, the values from <span class="process-math">\(0 \lt y \lt 42\)</span> are omitted to focus on the most important behavior of the graph.  The vertical axis has tickmarks every <span class="process-math">\(6\)</span> units from the point <span class="process-math">\((0,42)\)</span> at the origin up to <span class="process-math">\(70\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#act-1-1-1-1-2-1-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
 </div> 
 <div class="para" id="act-1-1-1-1-2-1-2">The parabolic curve <span class="process-math">\(s(t) = 64 - 16(t-1)^2\)</span> has <span class="process-math">\(y\)</span>-intercept <span class="process-math">\((0,48)\)</span> and then rises to its vertex at <span class="process-math">\((1,64)\text{.}\)</span>  The points <span class="process-math">\(A = (0.4, s(0.4))\)</span> and <span class="process-math">\(A = (0.8, s(0.8))\)</span> are shown on the plot.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#act-1-1-1-1-2-1-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
@@ -1414,7 +1435,7 @@ AV_{[a,b]} = \frac{s(b)-s(a)}{b-a}\text{.}
 </h2>
 <div class="para" id="sec-1-1-vel-5-2">Whether we are driving a car, riding a bike, or throwing a ball, we have an intuitive sense that a moving object has a velocity at any given moment — a number that measures how fast the object is moving <em class="emphasis">right now</em>. For instance, a car’s speedometer tells the driver the car’s velocity at any given instant. In fact, the velocity on a speedometer is really an average velocity that is computed over a very small time interval. If we let the time interval over which average velocity is computed become shorter and shorter, we can progress from average velocity to <em class="emphasis">instantaneous</em> velocity.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#sec-1-1-vel-5-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
 </div>
-<div class="para" id="sec-1-1-vel-5-3">Informally, we define the <em class="emphasis">instantaneous velocity</em>  of a moving object at time <span class="process-math">\(t = a\)</span> to be the value that the average velocity approaches as we take smaller and smaller intervals of time containing <span class="process-math">\(t = a\text{.}\)</span> We will develop a more formal definition of instantaneous velocity soon, and this definition will be the foundation of much of our work in calculus. For now, it is fine to think of instantaneous velocity as follows: take average velocities on smaller and smaller time intervals around a specific point. If those average velocities approach a single number, then that number will be the instantaneous velocity at that point.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#sec-1-1-vel-5-3" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
+<div class="para" id="sec-1-1-vel-5-3">Informally, we define the <em class="emphasis">instantaneous velocity</em> of a moving object at time <span class="process-math">\(t = a\)</span> to be the value that the average velocity approaches as we take smaller and smaller intervals of time containing <span class="process-math">\(t = a\text{.}\)</span> We will develop a more formal definition of instantaneous velocity soon, and this definition will be the foundation of much of our work in calculus. For now, it is fine to think of instantaneous velocity as follows: take average velocities on smaller and smaller time intervals around a specific point. If those average velocities approach a single number, then that number will be the instantaneous velocity at that point.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#sec-1-1-vel-5-3" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
 </div>
 <section class="worksheet" id="ws-act-1-1-2" data-margins="13mm 13mm 13mm 13mm">
 <h3 class="heading hide-type">
@@ -1468,12 +1489,12 @@ AV_{[a,a+h]} = \frac{s(a+h)-s(a)}{h}\text{,}
 <div class="para" id="sec-1-1-vel-5-6">To find the instantaneous velocity at <span class="process-math">\(t = a\text{,}\)</span> we investigate what happens as the value of <span class="process-math">\(h\)</span> approaches zero.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#sec-1-1-vel-5-6" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
 </div>
 <article class="example example-like" id="sec-1-1-vel-5-7"><h3 class="heading">
-<span class="type">Example</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">1.1.1</span><span class="period heading-divison-mark heading-divison-mark__period">.</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Computing instantaneous velocity for a falling ball.</span>
+<span class="type">Example</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">1.1.1</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="title">Computing instantaneous velocity for a falling ball.</span>
 </h3>
 <div class="para" id="sec-1-1-vel-5-7-2-1">The position function for a falling ball is given by <span class="process-math">\(s(t) = 16 - 16t^2\)</span> (where <span class="process-math">\(s\)</span> is measured in feet and <span class="process-math">\(t\)</span> in seconds).<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#sec-1-1-vel-5-7-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
 </div> 
 <div class="para logical" id="sec-1-1-vel-5-7-2-2">
-<ol class="lower-alpha ol-marker-1" id="sec-1-1-vel-5-7-2-2-1">
+<ol class="lower-alpha" style="list-style: ptx-marker-1;" id="sec-1-1-vel-5-7-2-2-1">
 <li id="sec-1-1-vel-5-7-2-2-1-1">
 <div class="para" id="p-derived-sec-1-1-vel-5-7-2-2-1-1">Find an expression for the average velocity of the ball on a time interval of the form <span class="process-math">\([0.5, 0.5+h]\)</span> where <span class="process-math">\(-0.5 \lt h \lt 0.5\)</span> and <span class="process-math">\(h \ne 0\text{.}\)</span>
 </div>
@@ -1496,7 +1517,7 @@ AV_{[a,a+h]} = \frac{s(a+h)-s(a)}{h}\text{,}
 <details id="sec-1-1-vel-5-7-3" class="solution solution-like born-hidden-knowl"><summary class="knowl__link"><span class="type">Solution</span><span class="period heading-divison-mark heading-divison-mark__period">.</span></summary>
 <div class="solution solution-like knowl__content">
 <div class="para logical" id="sec-1-1-vel-5-7-3-1">
-<ol class="lower-alpha ol-marker-1" id="sec-1-1-vel-5-7-3-1-1">
+<ol class="lower-alpha" style="list-style: ptx-marker-1;" id="sec-1-1-vel-5-7-3-1-1">
 <li id="sec-1-1-vel-5-7-3-1-1-1">
 <div class="para" id="p-derived-sec-1-1-vel-5-7-3-1-1-1">We make the assumptions that <span class="process-math">\(-0.5 \lt  h \lt  0.5\)</span> and <span class="process-math">\(h \ne 0\)</span> because <span class="process-math">\(h\)</span> cannot be zero (otherwise there is no interval on which to compute average velocity) and because the function only makes sense on the time interval <span class="process-math">\(0 \le t \le 1\text{,}\)</span> as this is the duration of time during which the ball is falling. We want to compute and simplify<div class="displaymath process-math" id="sec-1-1-vel-5-7-3-1-1-1-5">
 \begin{equation*}
@@ -1567,7 +1588,7 @@ AV_{[0.4, 0.5]} = -16 - 16(-0.1) = -14.4\ \text{ft/sec}\text{.}
 <div class="para logical" id="sec-1-1-vel-6-2">
 <ul class="disc" id="sec-1-1-vel-6-2-1">
 <li id="sec-1-1-vel-6-2-1-1">
-<div class="para" id="p-derived-sec-1-1-vel-6-2-1-1">For an object moving in a straight line with position function <span class="process-math">\(s(t)\text{,}\)</span> the  <em class="emphasis">average velocity of the object on the interval from <span class="process-math">\(t = a\)</span> to <span class="process-math">\(t = b\)</span></em>, denoted <span class="process-math">\(AV_{[a,b]}\text{,}\)</span> is given by the formula<div class="displaymath process-math" id="sec-1-1-vel-6-2-1-1-5">
+<div class="para" id="p-derived-sec-1-1-vel-6-2-1-1">For an object moving in a straight line with position function <span class="process-math">\(s(t)\text{,}\)</span> the <em class="emphasis">average velocity of the object on the interval from <span class="process-math">\(t = a\)</span> to <span class="process-math">\(t = b\)</span></em>, denoted <span class="process-math">\(AV_{[a,b]}\text{,}\)</span> is given by the formula<div class="displaymath process-math" id="sec-1-1-vel-6-2-1-1-5">
 \begin{equation*}
 AV_{[a,b]} = \frac{s(b)-s(a)}{b-a}\text{.}
 \end{equation*}
@@ -1579,7 +1600,7 @@ AV_{[a,b]} = \frac{s(b)-s(a)}{b-a}\text{.}
 <div class="para" id="sec-1-1-vel-6-2-1-2-1">The average velocity on <span class="process-math">\([a,b]\)</span> can be viewed geometrically as the slope of the line between the points <span class="process-math">\((a,s(a))\)</span> and <span class="process-math">\((b,s(b))\)</span> on the graph of <span class="process-math">\(y = s(t)\text{,}\)</span> as shown in <a href="sec-1-1-vel.html#F-1-1-Summary" class="xref" data-knowl="./knowl/xref/F-1-1-Summary.html" data-reveal-label="Reveal" data-close-label="Close" title="Figure 1.1.2">Figure 1.1.2</a>.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#sec-1-1-vel-6-2-1-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
 </div>
 <figure class="figure figure-like" id="F-1-1-Summary"><div class="image-box" style="width: 50%; margin-left: 25%; margin-right: 25%;">
-<img src="external/images/1_1_Summary.svg" role="img" class="contained" alt="described in detail following the image" aria-describedby="F-1-1-Summary-2-description"><details class="image-description" aria-live="polite"><summary title="details"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe88e;</span></summary><div id="F-1-1-Summary-2-description">
+<img src="external/images/1_1_Summary.svg" role="img" class="contained" alt="described in detail following the image" aria-describedby="F-1-1-Summary-2-description"><details class="image-description" aria-live="polite"><summary title="details"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe88e;</span></summary><div id="F-1-1-Summary-2-description" style="width: 160%; margin-left: -30%;">
 <div class="para" id="F-1-1-Summary-2-1-1">The graph of a representative position function <span class="process-math">\(s\)</span> together with two points on the curve and the line that passes through them.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#F-1-1-Summary-2-1-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
 </div> 
 <div class="para" id="F-1-1-Summary-2-1-2">The curve shown in the first quadrant is a portion of a cubic polynomial.  For values of <span class="process-math">\(a\)</span> and <span class="process-math">\(b\)</span> that satisfy <span class="process-math">\(0 \lt a \lt b\text{,}\)</span> the points <span class="process-math">\((a,s(a))\)</span> and <span class="process-math">\((b,s(b))\)</span> on the curve are shown, along with the line of slope <span class="process-math">\(m = \frac{s(b)-s(a)}{b-a}\)</span> that passes through those points.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#F-1-1-Summary-2-1-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
@@ -1646,7 +1667,7 @@ AV_{[a,b]} = \frac{s(b)-s(a)}{b-a}\text{.}
 </div> 
 <div class="para logical" id="extracted-Library__LoyolaChicago__Precalc__Chap1Sec2__Q10_pg-1-1-8">
 <div class="para">c) Which of the statements below CORRECTLY explains the significance of your answer to part (b)?  Select ALL that apply (more than one may apply).</div>
-<ol class="upper-alpha ol-marker-2" id="extracted-Library__LoyolaChicago__Precalc__Chap1Sec2__Q10_pg-1-1-8-1">
+<ol class="upper-alpha" style="list-style: ptx-marker-2;" id="extracted-Library__LoyolaChicago__Precalc__Chap1Sec2__Q10_pg-1-1-8-1">
 <li id="extracted-Library__LoyolaChicago__Precalc__Chap1Sec2__Q10_pg-1-1-8-1-1">
 <div class="para" id="extracted-Library__LoyolaChicago__Precalc__Chap1Sec2__Q10_pg-1-1-8-1-1-1">It is the slope of the line.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#extracted-Library__LoyolaChicago__Precalc__Chap1Sec2__Q10_pg-1-1-8-1-1-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
 </div>
@@ -1738,7 +1759,7 @@ AV_{[a,b]} = \frac{s(b)-s(a)}{b-a}\text{.}
 </div> 
 <div class="para" id="extracted-Library__LoyolaChicago__Precalc__Chap1Sec2__Q16_pg-1-1-6">b) Based on the graph sketched below, match each of your answers in (i) - (iii) with one of the lines labeled A - F.  Type the corresponding letter of the line segment next to the appropriate formula.  Clearly not all letters will be used.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#extracted-Library__LoyolaChicago__Precalc__Chap1Sec2__Q16_pg-1-1-6" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
 </div> <div class="image-box" style="width: 50%; margin-left: 25%; margin-right: 25%;">
-<img src="generated/webwork/images/Library__LoyolaChicago__Precalc__Chap1Sec2__Q16_pg-image-1.png" class="contained" alt="The graph of a function with lines shown between various points on and off the graph."><details class="image-description" aria-live="polite"><summary title="details"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe88e;</span></summary><div id="extracted-Library__LoyolaChicago__Precalc__Chap1Sec2__Q16_pg-1-1-7-description">
+<img src="generated/webwork/images/Library__LoyolaChicago__Precalc__Chap1Sec2__Q16_pg-image-1.png" class="contained" alt="The graph of a function with lines shown between various points on and off the graph."><details class="image-description" aria-live="polite"><summary title="details"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe88e;</span></summary><div id="extracted-Library__LoyolaChicago__Precalc__Chap1Sec2__Q16_pg-1-1-7-description" style="width: 160%; margin-left: -30%;">
 <div class="para" id="extracted-Library__LoyolaChicago__Precalc__Chap1Sec2__Q16_pg-1-1-7-2-1">Line A is horizontal from the point <span class="process-math">\((3,f(3))\)</span> to the y axis.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#extracted-Library__LoyolaChicago__Precalc__Chap1Sec2__Q16_pg-1-1-7-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
 </div> 
 <div class="para" id="extracted-Library__LoyolaChicago__Precalc__Chap1Sec2__Q16_pg-1-1-7-2-2">Line B goes from the point <span class="process-math">\((0,f(0))\)</span> to <span class="process-math">\((5,f(5))\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#extracted-Library__LoyolaChicago__Precalc__Chap1Sec2__Q16_pg-1-1-7-2-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
@@ -1842,7 +1863,7 @@ AV_{[a,b]} = \frac{s(b)-s(a)}{b-a}\text{.}
 <div class="para" id="extracted-Library__LoyolaChicago__Precalc__Chap1Sec2__Q25_pg-1-1-7">d) Which of the statements below correctly explains the significance of your answer to part (c)?  Select all that apply (more than one may apply).<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#extracted-Library__LoyolaChicago__Precalc__Chap1Sec2__Q25_pg-1-1-7" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
 </div> 
 <div class="para logical" id="extracted-Library__LoyolaChicago__Precalc__Chap1Sec2__Q25_pg-1-1-8">
-<ol class="upper-alpha ol-marker-2" id="extracted-Library__LoyolaChicago__Precalc__Chap1Sec2__Q25_pg-1-1-8-1">
+<ol class="upper-alpha" style="list-style: ptx-marker-2;" id="extracted-Library__LoyolaChicago__Precalc__Chap1Sec2__Q25_pg-1-1-8-1">
 <li id="extracted-Library__LoyolaChicago__Precalc__Chap1Sec2__Q25_pg-1-1-8-1-1">
 <div class="para" id="extracted-Library__LoyolaChicago__Precalc__Chap1Sec2__Q25_pg-1-1-8-1-1-1">On average, the temperature is changing at a rate of -0.008 degrees Celsius per minute over the interval <span class="process-math">\(25 \leq d \leq 75 \)</span> .<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#extracted-Library__LoyolaChicago__Precalc__Chap1Sec2__Q25_pg-1-1-8-1-1-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
 </div>
@@ -1886,7 +1907,7 @@ AV_{[a,b]} = \frac{s(b)-s(a)}{b-a}\text{.}
 <div class="problem-contents">
 <div class="para" id="extracted-Library__LoyolaChicago__Precalc__Chap1Sec2__Q07_pg-1-1-1">Consider the graphs of <span class="process-math">\(f(x)\)</span> and <span class="process-math">\(g(x)\)</span> below:<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#extracted-Library__LoyolaChicago__Precalc__Chap1Sec2__Q07_pg-1-1-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
 </div> <div class="image-box" style="width: 60%; margin-left: 20%; margin-right: 20%;">
-<img src="generated/webwork/images/Library__LoyolaChicago__Precalc__Chap1Sec2__Q07_pg-image-1.png" class="contained" alt="Graph of two functions and some points on the functions."><details class="image-description" aria-live="polite"><summary title="details"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe88e;</span></summary><div id="extracted-Library__LoyolaChicago__Precalc__Chap1Sec2__Q07_pg-1-1-2-description">
+<img src="generated/webwork/images/Library__LoyolaChicago__Precalc__Chap1Sec2__Q07_pg-image-1.png" class="contained" alt="Graph of two functions and some points on the functions."><details class="image-description" aria-live="polite"><summary title="details"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe88e;</span></summary><div id="extracted-Library__LoyolaChicago__Precalc__Chap1Sec2__Q07_pg-1-1-2-description" style="width: 133.33%; margin-left: -16.67%;">
 <div class="para" id="extracted-Library__LoyolaChicago__Precalc__Chap1Sec2__Q07_pg-1-1-2-2-1">Function <span class="process-math">\(f\)</span> starts at the origin, goes up and back down to the x-axis and then up higher and then back down to the axis again, with the two peaks at <span class="process-math">\(x=2.2\)</span> and <span class="process-math">\(x=6.1\text{.}\)</span>  It hits the x-axis at <span class="process-math">\(x=0\text{,}\)</span> <span class="process-math">\(x=4\text{,}\)</span> and <span class="process-math">\(x=8\text{.}\)</span> Function <span class="process-math">\(g\)</span> is an increasing line going though the points occuring at the two peaks of <span class="process-math">\(f\text{,}\)</span> that is, <span class="process-math">\((2.2, f(2.2))\)</span> and <span class="process-math">\((6.1,f(6.1))\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#extracted-Library__LoyolaChicago__Precalc__Chap1Sec2__Q07_pg-1-1-2-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
 </div>
 </div></details>
@@ -2003,7 +2024,7 @@ AV_{[a,b]} = \frac{s(b)-s(a)}{b-a}\text{.}
 <div class="problem-contents">
 <div class="para" id="extracted-Library__LoyolaChicago__Precalc__Chap1Sec2__Q06_pg-1-1-1">Consider the graphs of <span class="process-math">\(f(x)\)</span> and <span class="process-math">\(g(x)\)</span> below:<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#extracted-Library__LoyolaChicago__Precalc__Chap1Sec2__Q06_pg-1-1-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
 </div> <div class="image-box" style="width: 60%; margin-left: 20%; margin-right: 20%;">
-<img src="generated/webwork/images/Library__LoyolaChicago__Precalc__Chap1Sec2__Q06_pg-image-1.png" class="contained" alt="Graph of two functions and some points on the functions."><details class="image-description" aria-live="polite"><summary title="details"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe88e;</span></summary><div id="extracted-Library__LoyolaChicago__Precalc__Chap1Sec2__Q06_pg-1-1-2-description">
+<img src="generated/webwork/images/Library__LoyolaChicago__Precalc__Chap1Sec2__Q06_pg-image-1.png" class="contained" alt="Graph of two functions and some points on the functions."><details class="image-description" aria-live="polite"><summary title="details"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe88e;</span></summary><div id="extracted-Library__LoyolaChicago__Precalc__Chap1Sec2__Q06_pg-1-1-2-description" style="width: 133.33%; margin-left: -16.67%;">
 <div class="para" id="extracted-Library__LoyolaChicago__Precalc__Chap1Sec2__Q06_pg-1-1-2-2-1">Function <span class="process-math">\(f\)</span> starts at the origin, goes up and back down to the x-axis and then up higher and then back down to the axis again, with the two peaks at <span class="process-math">\(x=2.2\)</span> and <span class="process-math">\(x=6.1\text{.}\)</span>  It hits the x-axis at <span class="process-math">\(x=0\text{,}\)</span> <span class="process-math">\(x=4\text{,}\)</span> and <span class="process-math">\(x=8\text{.}\)</span> Function <span class="process-math">\(g\)</span> is an increasing line going though the points occuring at the two peaks of <span class="process-math">\(f\text{,}\)</span> that is, <span class="process-math">\((2.2, f(2.2))\)</span> and <span class="process-math">\((6.1,f(6.1))\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#extracted-Library__LoyolaChicago__Precalc__Chap1Sec2__Q06_pg-1-1-2-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
 </div>
 </div></details>
@@ -2170,7 +2191,7 @@ AV_{[a,b]} = \frac{s(b)-s(a)}{b-a}\text{.}
 <div class="para" id="ez-1-1-Bungee-1-1">A bungee jumper dives from a tower at time <span class="process-math">\(t=0\text{.}\)</span> Her height <span class="process-math">\(s\)</span> (measured in feet) at time <span class="process-math">\(t\)</span> (in seconds) is given by the graph in <a href="sec-1-1-vel.html#F-1-1-Ez1" class="xref" data-knowl="./knowl/xref/F-1-1-Ez1.html" data-reveal-label="Reveal" data-close-label="Close" title="Figure 1.1.3">Figure 1.1.3</a>. In this problem, you may base your answers on estimates from the graph or use the fact that the jumper’s height function is given by <span class="process-math">\(s(t) = 100\cos(0.75t) \cdot e^{-0.2t}+100\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ez-1-1-Bungee-1-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
 </div> 
 <figure class="figure figure-like" id="F-1-1-Ez1"><div class="image-box" style="width: 40%; margin-left: 30%; margin-right: 30%;">
-<img src="external/images/1_1_Ez1.svg" role="img" class="contained" alt="described in detail following the image" aria-describedby="F-1-1-Ez1-2-description"><details class="image-description" aria-live="polite"><summary title="details"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe88e;</span></summary><div id="F-1-1-Ez1-2-description">
+<img src="external/images/1_1_Ez1.svg" role="img" class="contained" alt="described in detail following the image" aria-describedby="F-1-1-Ez1-2-description"><details class="image-description" aria-live="polite"><summary title="details"><span class="icon material-symbols-outlined" aria-hidden="true">&#xe88e;</span></summary><div id="F-1-1-Ez1-2-description" style="width: 200%; margin-left: -50%;">
 <div class="para" id="F-1-1-Ez1-2-1-1">The function <span class="process-math">\(s(t) = 100\cos(0.75t) \cdot e^{-0.2t}+100\)</span> is graphed on the interval <span class="process-math">\(0 \le t \le 20\text{.}\)</span>  The corresponding <span class="process-math">\(y\)</span>-values range up to <span class="process-math">\(y = 200\)</span> at the point <span class="process-math">\((0,s(0))\text{.}\)</span>  The curve falls from <span class="process-math">\((0,200)\)</span> to approximately <span class="process-math">\((4,55)\text{,}\)</span> and then rises again to approximately <span class="process-math">\((8,120)\text{,}\)</span> and then falls and rises once more before mostly leveling off to a height of <span class="process-math">\(y = 100\)</span> around <span class="process-math">\(t=20\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#F-1-1-Ez1-2-1-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
 </div>
 </div></details>
@@ -2178,31 +2199,31 @@ AV_{[a,b]} = \frac{s(b)-s(a)}{b-a}\text{.}
 <figcaption><span class="type">Figure</span><span class="space heading-divison-mark heading-divison-mark__space"> </span><span class="codenumber">1.1.3<span class="period heading-divison-mark heading-divison-mark__period">.</span></span><span class="space heading-divison-mark heading-divison-mark__space"> </span>A bungee jumper’s height function.<div class="autopermalink" aria-hidden="true" data-description="Figure 1.1.3"><a tabindex="-1" href="#F-1-1-Ez1" title="Copy heading and permalink for Figure 1.1.3" aria-label="Copy heading and permalink for Figure 1.1.3">🔗</a></div></figcaption>
 </figure> 
 <div class="para logical" id="ez-1-1-Bungee-1-3">
-<ol class="lower-alpha ol-marker-1" id="ez-1-1-Bungee-1-3-1">
+<ol class="lower-alpha" style="list-style: ptx-marker-1;" id="ez-1-1-Bungee-1-3-1">
 <li id="ez-1-1-Bungee-1-3-1-1">
 <div class="para" id="ez-1-1-Bungee-1-3-1-1-1">What is the change in vertical position of the bungee jumper between <span class="process-math">\(t=0\)</span> and <span class="process-math">\(t=15\text{?}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ez-1-1-Bungee-1-3-1-1-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
 </div>
-<div class="autopermalink" aria-hidden="true" data-description="Item 1.1.5.9.a"><a tabindex="-1" href="#ez-1-1-Bungee-1-3-1-1" title="Copy heading and permalink for Item 1.1.5.9.a" aria-label="Copy heading and permalink for Item 1.1.5.9.a">🔗</a></div>
+<div class="autopermalink" aria-hidden="true" data-description="Item a"><a tabindex="-1" href="#ez-1-1-Bungee-1-3-1-1" title="Copy heading and permalink for Item a" aria-label="Copy heading and permalink for Item a">🔗</a></div>
 </li>
 <li id="ez-1-1-Bungee-1-3-1-2">
 <div class="para" id="ez-1-1-Bungee-1-3-1-2-1">Estimate the jumper’s average velocity on each of the following time intervals: <span class="process-math">\([0,15]\text{,}\)</span> <span class="process-math">\([0,2]\text{,}\)</span> <span class="process-math">\([1,6]\text{,}\)</span> and <span class="process-math">\([8,10]\text{.}\)</span> Include units on your answers.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ez-1-1-Bungee-1-3-1-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
 </div>
-<div class="autopermalink" aria-hidden="true" data-description="Item 1.1.5.9.b"><a tabindex="-1" href="#ez-1-1-Bungee-1-3-1-2" title="Copy heading and permalink for Item 1.1.5.9.b" aria-label="Copy heading and permalink for Item 1.1.5.9.b">🔗</a></div>
+<div class="autopermalink" aria-hidden="true" data-description="Item b"><a tabindex="-1" href="#ez-1-1-Bungee-1-3-1-2" title="Copy heading and permalink for Item b" aria-label="Copy heading and permalink for Item b">🔗</a></div>
 </li>
 <li id="ez-1-1-Bungee-1-3-1-3">
 <div class="para" id="ez-1-1-Bungee-1-3-1-3-1">On what time interval(s) do you think the bungee jumper achieves her greatest average velocity? Why?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ez-1-1-Bungee-1-3-1-3-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
 </div>
-<div class="autopermalink" aria-hidden="true" data-description="Item 1.1.5.9.c"><a tabindex="-1" href="#ez-1-1-Bungee-1-3-1-3" title="Copy heading and permalink for Item 1.1.5.9.c" aria-label="Copy heading and permalink for Item 1.1.5.9.c">🔗</a></div>
+<div class="autopermalink" aria-hidden="true" data-description="Item c"><a tabindex="-1" href="#ez-1-1-Bungee-1-3-1-3" title="Copy heading and permalink for Item c" aria-label="Copy heading and permalink for Item c">🔗</a></div>
 </li>
 <li id="ez-1-1-Bungee-1-3-1-4">
 <div class="para" id="ez-1-1-Bungee-1-3-1-4-1">Estimate the jumper’s instantaneous velocity at <span class="process-math">\(t=5\text{.}\)</span> Show your work and explain your reasoning, and include units on your answer.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ez-1-1-Bungee-1-3-1-4-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
 </div>
-<div class="autopermalink" aria-hidden="true" data-description="Item 1.1.5.9.d"><a tabindex="-1" href="#ez-1-1-Bungee-1-3-1-4" title="Copy heading and permalink for Item 1.1.5.9.d" aria-label="Copy heading and permalink for Item 1.1.5.9.d">🔗</a></div>
+<div class="autopermalink" aria-hidden="true" data-description="Item d"><a tabindex="-1" href="#ez-1-1-Bungee-1-3-1-4" title="Copy heading and permalink for Item d" aria-label="Copy heading and permalink for Item d">🔗</a></div>
 </li>
 <li id="ez-1-1-Bungee-1-3-1-5">
 <div class="para" id="ez-1-1-Bungee-1-3-1-5-1">Among the average and instantaneous velocities you computed in earlier questions, which are positive and which are negative? What does negative velocity indicate?<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ez-1-1-Bungee-1-3-1-5-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
 </div>
-<div class="autopermalink" aria-hidden="true" data-description="Item 1.1.5.9.e"><a tabindex="-1" href="#ez-1-1-Bungee-1-3-1-5" title="Copy heading and permalink for Item 1.1.5.9.e" aria-label="Copy heading and permalink for Item 1.1.5.9.e">🔗</a></div>
+<div class="autopermalink" aria-hidden="true" data-description="Item e"><a tabindex="-1" href="#ez-1-1-Bungee-1-3-1-5" title="Copy heading and permalink for Item e" aria-label="Copy heading and permalink for Item e">🔗</a></div>
 </li>
 </ol>
 <div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ez-1-1-Bungee-1-3" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
@@ -2213,7 +2234,7 @@ AV_{[a,b]} = \frac{s(b)-s(a)}{b-a}\text{.}
 <div class="para" id="ez-1-1-Diver-1-1">A diver leaps from a 3 meter springboard. Their feet leave the board at time <span class="process-math">\(t=0\text{,}\)</span> they reaches a maximum height of 4.5 m at <span class="process-math">\(t = 1.1\)</span> seconds, and enter the water at <span class="process-math">\(t = 2.45\text{.}\)</span> Once in the water, the diver coasts to the bottom of the pool (depth 3.5 m), touches bottom at <span class="process-math">\(t=7\text{,}\)</span> rests for one second, and then pushes off the bottom. From there they coast to the surface, and take a breath at <span class="process-math">\(t=13\text{.}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ez-1-1-Diver-1-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
 </div> 
 <div class="para logical" id="ez-1-1-Diver-1-2">
-<ol class="lower-alpha ol-marker-1" id="ez-1-1-Diver-1-2-1">
+<ol class="lower-alpha" style="list-style: ptx-marker-1;" id="ez-1-1-Diver-1-2-1">
 <li id="ez-1-1-Diver-1-2-1-1">
 <div class="para" id="ez-1-1-Diver-1-2-1-1-1">Let <span class="process-math">\(s(t)\)</span> denote the function that gives the height of the diver’s feet (in meters) above the water at time <span class="process-math">\(t\text{.}\)</span> (Note that the “height” of the bottom of the pool is <span class="process-math">\(-3.5\)</span> meters.) Sketch a carefully labeled graph of <span class="process-math">\(s(t)\)</span> on the provided axes in <a href="sec-1-1-vel.html#F-1-1-Ez2a" class="xref" data-knowl="./knowl/xref/F-1-1-Ez2a.html" data-reveal-label="Reveal" data-close-label="Close" title="Figure 1.1.4">Figure 1.1.4</a>. Include scale and units on the vertical axis. Be as detailed as possible.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ez-1-1-Diver-1-2-1-1-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
 </div>
@@ -2241,22 +2262,22 @@ AV_{[a,b]} = \frac{s(b)-s(a)}{b-a}\text{.}
 </div>
 </div>
 </div>
-<div class="autopermalink" aria-hidden="true" data-description="Item 1.1.5.10.a"><a tabindex="-1" href="#ez-1-1-Diver-1-2-1-1" title="Copy heading and permalink for Item 1.1.5.10.a" aria-label="Copy heading and permalink for Item 1.1.5.10.a">🔗</a></div>
+<div class="autopermalink" aria-hidden="true" data-description="Item a"><a tabindex="-1" href="#ez-1-1-Diver-1-2-1-1" title="Copy heading and permalink for Item a" aria-label="Copy heading and permalink for Item a">🔗</a></div>
 </li>
 <li id="ez-1-1-Diver-1-2-1-2">
 <div class="para" id="ez-1-1-Diver-1-2-1-2-1">Based on your graph in (a), what is the average velocity of the diver between <span class="process-math">\(t = 2.45\)</span> and <span class="process-math">\(t=7\text{?}\)</span> Is their average velocity the same on every time interval within <span class="process-math">\([2.45,7]\text{?}\)</span><div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ez-1-1-Diver-1-2-1-2-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
 </div>
-<div class="autopermalink" aria-hidden="true" data-description="Item 1.1.5.10.b"><a tabindex="-1" href="#ez-1-1-Diver-1-2-1-2" title="Copy heading and permalink for Item 1.1.5.10.b" aria-label="Copy heading and permalink for Item 1.1.5.10.b">🔗</a></div>
+<div class="autopermalink" aria-hidden="true" data-description="Item b"><a tabindex="-1" href="#ez-1-1-Diver-1-2-1-2" title="Copy heading and permalink for Item b" aria-label="Copy heading and permalink for Item b">🔗</a></div>
 </li>
 <li id="ez-1-1-Diver-1-2-1-3">
 <div class="para" id="ez-1-1-Diver-1-2-1-3-1">Let the function <span class="process-math">\(v(t)\)</span> represent the <em class="emphasis">instantaneous vertical velocity</em> of the diver at time <span class="process-math">\(t\)</span> (i.e. the rate at which the height function <span class="process-math">\(s(t)\)</span> is changing; note that velocity in the upward direction is positive, while the velocity of a falling object is negative). Based on your understanding of the diver’s behavior, as well as your graph of the position function, sketch a carefully labeled graph of <span class="process-math">\(v(t)\)</span> on the axes provided in <a href="sec-1-1-vel.html#F-1-1-Ez2c" class="xref" data-knowl="./knowl/xref/F-1-1-Ez2c.html" data-reveal-label="Reveal" data-close-label="Close" title="Figure 1.1.5">Figure 1.1.5</a>. Include scale and units on the vertical axis. Write several sentences that explain how you constructed your graph, discussing when you expect <span class="process-math">\(v(t)\)</span> to be zero, positive, negative, relatively large, and relatively small.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ez-1-1-Diver-1-2-1-3-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
 </div>
-<div class="autopermalink" aria-hidden="true" data-description="Item 1.1.5.10.c"><a tabindex="-1" href="#ez-1-1-Diver-1-2-1-3" title="Copy heading and permalink for Item 1.1.5.10.c" aria-label="Copy heading and permalink for Item 1.1.5.10.c">🔗</a></div>
+<div class="autopermalink" aria-hidden="true" data-description="Item c"><a tabindex="-1" href="#ez-1-1-Diver-1-2-1-3" title="Copy heading and permalink for Item c" aria-label="Copy heading and permalink for Item c">🔗</a></div>
 </li>
 <li id="ez-1-1-Diver-1-2-1-4">
 <div class="para" id="ez-1-1-Diver-1-2-1-4-1">Is there a connection between the two graphs that you can describe? What can you say about the velocity graph when the height function is increasing? decreasing? Make as many observations as you can.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ez-1-1-Diver-1-2-1-4-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
 </div>
-<div class="autopermalink" aria-hidden="true" data-description="Item 1.1.5.10.d"><a tabindex="-1" href="#ez-1-1-Diver-1-2-1-4" title="Copy heading and permalink for Item 1.1.5.10.d" aria-label="Copy heading and permalink for Item 1.1.5.10.d">🔗</a></div>
+<div class="autopermalink" aria-hidden="true" data-description="Item d"><a tabindex="-1" href="#ez-1-1-Diver-1-2-1-4" title="Copy heading and permalink for Item d" aria-label="Copy heading and permalink for Item d">🔗</a></div>
 </li>
 </ol>
 <div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ez-1-1-Diver-1-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
@@ -2267,14 +2288,14 @@ AV_{[a,b]} = \frac{s(b)-s(a)}{b-a}\text{.}
 <div class="para" id="ez-1-1-11-1-1">According to the U.S. census, the population of the city of Grand Rapids, MI, was 181,843 in 1980; 189,126 in 1990; and 197,800 in 2000.<div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ez-1-1-11-1-1" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
 </div> 
 <div class="para logical" id="ez-1-1-11-1-2">
-<ol class="lower-alpha ol-marker-1" id="ez-1-1-11-1-2-1">
+<ol class="lower-alpha" style="list-style: ptx-marker-1;" id="ez-1-1-11-1-2-1">
 <li id="ez-1-1-11-1-2-1-1">
 <div class="para" id="p-derived-ez-1-1-11-1-2-1-1">Between 1980 and 2000, by how many people did the population of Grand Rapids grow?</div>
-<div class="autopermalink" aria-hidden="true" data-description="Item 1.1.5.11.a"><a tabindex="-1" href="#ez-1-1-11-1-2-1-1" title="Copy heading and permalink for Item 1.1.5.11.a" aria-label="Copy heading and permalink for Item 1.1.5.11.a">🔗</a></div>
+<div class="autopermalink" aria-hidden="true" data-description="Item a"><a tabindex="-1" href="#ez-1-1-11-1-2-1-1" title="Copy heading and permalink for Item a" aria-label="Copy heading and permalink for Item a">🔗</a></div>
 </li>
 <li id="ez-1-1-11-1-2-1-2">
 <div class="para" id="p-derived-ez-1-1-11-1-2-1-2">In an average year between 1980 and 2000, by how many people did the population of Grand Rapids grow?</div>
-<div class="autopermalink" aria-hidden="true" data-description="Item 1.1.5.11.b"><a tabindex="-1" href="#ez-1-1-11-1-2-1-2" title="Copy heading and permalink for Item 1.1.5.11.b" aria-label="Copy heading and permalink for Item 1.1.5.11.b">🔗</a></div>
+<div class="autopermalink" aria-hidden="true" data-description="Item b"><a tabindex="-1" href="#ez-1-1-11-1-2-1-2" title="Copy heading and permalink for Item b" aria-label="Copy heading and permalink for Item b">🔗</a></div>
 </li>
 <li id="ez-1-1-11-1-2-1-3">
 <div class="para" id="p-derived-ez-1-1-11-1-2-1-3">Just like we can find the average velocity of a moving body by computing change in position over change in time, we can compute the average rate of change of any function <span class="process-math">\(f\text{.}\)</span> In particular, the <em class="emphasis">average rate of change</em> of a function <span class="process-math">\(f\)</span> over an interval <span class="process-math">\([a,b]\)</span> is the quotient<div class="displaymath process-math" id="ez-1-1-11-1-2-1-3-5">
@@ -2283,11 +2304,11 @@ AV_{[a,b]} = \frac{s(b)-s(a)}{b-a}\text{.}
 \end{equation*}
 </div>What does the quantity <span class="process-math">\(\frac{f(b)-f(a)}{b-a}\)</span> measure on the graph of <span class="process-math">\(y = f(x)\)</span> over the interval <span class="process-math">\([a,b]\text{?}\)</span>
 </div>
-<div class="autopermalink" aria-hidden="true" data-description="Item 1.1.5.11.c"><a tabindex="-1" href="#ez-1-1-11-1-2-1-3" title="Copy heading and permalink for Item 1.1.5.11.c" aria-label="Copy heading and permalink for Item 1.1.5.11.c">🔗</a></div>
+<div class="autopermalink" aria-hidden="true" data-description="Item c"><a tabindex="-1" href="#ez-1-1-11-1-2-1-3" title="Copy heading and permalink for Item c" aria-label="Copy heading and permalink for Item c">🔗</a></div>
 </li>
 <li id="ez-1-1-11-1-2-1-4">
 <div class="para" id="p-derived-ez-1-1-11-1-2-1-4">Let <span class="process-math">\(P(t)\)</span> represent the population of Grand Rapids at time <span class="process-math">\(t\text{,}\)</span> where <span class="process-math">\(t\)</span> is measured in years from January 1, 1980. What is the average rate of change of <span class="process-math">\(P\)</span> on the interval <span class="process-math">\(t = 0\)</span> to <span class="process-math">\(t = 20\text{?}\)</span> What are the units on this quantity?</div>
-<div class="autopermalink" aria-hidden="true" data-description="Item 1.1.5.11.d"><a tabindex="-1" href="#ez-1-1-11-1-2-1-4" title="Copy heading and permalink for Item 1.1.5.11.d" aria-label="Copy heading and permalink for Item 1.1.5.11.d">🔗</a></div>
+<div class="autopermalink" aria-hidden="true" data-description="Item d"><a tabindex="-1" href="#ez-1-1-11-1-2-1-4" title="Copy heading and permalink for Item d" aria-label="Copy heading and permalink for Item d">🔗</a></div>
 </li>
 <li id="ez-1-1-11-1-2-1-5">
 <div class="para" id="p-derived-ez-1-1-11-1-2-1-5">If we assume the population of Grand Rapids is growing at a rate of approximately 4% per decade, we can model the population function with the formula<div class="displaymath process-math" id="ez-1-1-11-1-2-1-5-1">
@@ -2296,11 +2317,11 @@ P(t) = 181843 (1.04)^{t/10}\text{.}
 \end{equation*}
 </div>Use this formula to compute the average rate of change of the population on the intervals <span class="process-math">\([5,10]\text{,}\)</span> <span class="process-math">\([5,9]\text{,}\)</span> <span class="process-math">\([5,8]\text{,}\)</span> <span class="process-math">\([5,7]\text{,}\)</span> and <span class="process-math">\([5,6]\text{.}\)</span>
 </div>
-<div class="autopermalink" aria-hidden="true" data-description="Item 1.1.5.11.e"><a tabindex="-1" href="#ez-1-1-11-1-2-1-5" title="Copy heading and permalink for Item 1.1.5.11.e" aria-label="Copy heading and permalink for Item 1.1.5.11.e">🔗</a></div>
+<div class="autopermalink" aria-hidden="true" data-description="Item e"><a tabindex="-1" href="#ez-1-1-11-1-2-1-5" title="Copy heading and permalink for Item e" aria-label="Copy heading and permalink for Item e">🔗</a></div>
 </li>
 <li id="ez-1-1-11-1-2-1-6">
 <div class="para" id="p-derived-ez-1-1-11-1-2-1-6">How fast do you think the population of Grand Rapids was changing on January 1, 1985? Said differently, at what rate do you think people were being added to the population of Grand Rapids as of January 1, 1985? How many additional people should the city have expected in the following year? Why?</div>
-<div class="autopermalink" aria-hidden="true" data-description="Item 1.1.5.11.f"><a tabindex="-1" href="#ez-1-1-11-1-2-1-6" title="Copy heading and permalink for Item 1.1.5.11.f" aria-label="Copy heading and permalink for Item 1.1.5.11.f">🔗</a></div>
+<div class="autopermalink" aria-hidden="true" data-description="Item f"><a tabindex="-1" href="#ez-1-1-11-1-2-1-6" title="Copy heading and permalink for Item f" aria-label="Copy heading and permalink for Item f">🔗</a></div>
 </li>
 </ol>
 <div class="autopermalink" aria-hidden="true" data-description="Paragraph"><a tabindex="-1" href="#ez-1-1-11-1-2" title="Copy heading and permalink for Paragraph" aria-label="Copy heading and permalink for Paragraph">🔗</a></div>
@@ -2315,7 +2336,7 @@ P(t) = 181843 (1.04)^{t/10}\text{.}
 </div></main>
 </div>
 <div id="ptx-page-footer" class="ptx-page-footer">
-<a class="feedback-link" href="http://gvsu.edu/s/0vK" target="_blank">Feedback</a><a class="pretext-link" href="https://pretextbook.org" title="PreTeXt"><div class="logo"><svg xmlns="http://www.w3.org/2000/svg" height="100%" viewBox="338 3000 8772 6866" role="img"><title>PreTeXt logo</title><g style="stroke-width:.025in; stroke:currentColor; fill:none"><polyline points="472,3590 472,9732 " style="stroke-width:174; stroke-linejoin:miter; stroke-linecap:round; "></polyline><path style="stroke-width:126;stroke-linecap:butt;" d="M 4724,9448 A 4660 4660  0  0  1  8598  9259"></path><path style="stroke-width:174;stroke-linecap:butt;" d="M 4488,9685 A 4228 4228  0  0  0   472  9732"></path><path style="stroke-width:126;stroke-linecap:butt;" d="M 4724,3590 A 4241 4241  0  0  1  8598  3496"></path><path style="stroke-width:126;stroke-linecap:round;" d="M 850,3496  A 4241 4241  0  0  1  4724  3590"></path><path style="stroke-width:126;stroke-linecap:round;" d="M 850,9259  A 4507 4507  0  0  1  4724  9448"></path><polyline points="5385,4299 4062,8125" style="stroke-width:300; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="8598,3496 8598,9259" style="stroke-width:126; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="850,3496 850,9259" style="stroke-width:126; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="4960,9685 4488,9685" style="stroke-width:174; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="3070,4582 1889,6141 3070,7700" style="stroke-width:300; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="6418,4582 7600,6141 6418,7700" style="stroke-width:300; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="8976,3590 8976,9732" style="stroke-width:174; stroke-linejoin:miter; stroke-linecap:round;"></polyline><path style="stroke-width:174;stroke-linecap:butt;" d="M 4960,9685 A 4228 4228  0  0  1  8976  9732"></path></g></svg></div></a><a class="runestone-link" href="https://runestone.academy" title="Runestone Academy"><img class="logo" src="https://runestone.academy/runestone/static/images/RAIcon_cropped.png" alt="Runstone Academy logo"></a><a class="mathjax-link" href="https://www.mathjax.org" title="MathJax"><img class="logo" src="https://www.mathjax.org/badge/badge-square-2.png" alt="MathJax logo"></a>
+<a class="feedback-link" href="http://gvsu.edu/s/0vK" target="_blank">Feedback</a><a class="pretext-link" href="https://pretextbook.org" title="PreTeXt"><div class="logo"><svg xmlns="http://www.w3.org/2000/svg" height="100%" viewBox="338 3000 8772 6866" role="img"><title>PreTeXt logo</title><g style="stroke-width:.025in; stroke:currentColor; fill:none"><polyline points="472,3590 472,9732 " style="stroke-width:174; stroke-linejoin:miter; stroke-linecap:round; "></polyline><path style="stroke-width:126;stroke-linecap:butt;" d="M 4724,9448 A 4660 4660  0  0  1  8598  9259"></path><path style="stroke-width:174;stroke-linecap:butt;" d="M 4488,9685 A 4228 4228  0  0  0   472  9732"></path><path style="stroke-width:126;stroke-linecap:butt;" d="M 4724,3590 A 4241 4241  0  0  1  8598  3496"></path><path style="stroke-width:126;stroke-linecap:round;" d="M 850,3496  A 4241 4241  0  0  1  4724  3590"></path><path style="stroke-width:126;stroke-linecap:round;" d="M 850,9259  A 4507 4507  0  0  1  4724  9448"></path><polyline points="5385,4299 4062,8125" style="stroke-width:300; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="8598,3496 8598,9259" style="stroke-width:126; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="850,3496 850,9259" style="stroke-width:126; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="4960,9685 4488,9685" style="stroke-width:174; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="3070,4582 1889,6141 3070,7700" style="stroke-width:300; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="6418,4582 7600,6141 6418,7700" style="stroke-width:300; stroke-linejoin:miter; stroke-linecap:round;"></polyline><polyline points="8976,3590 8976,9732" style="stroke-width:174; stroke-linejoin:miter; stroke-linecap:round;"></polyline><path style="stroke-width:174;stroke-linecap:butt;" d="M 4960,9685 A 4228 4228  0  0  1  8976  9732"></path></g></svg></div></a><a class="runestone-link" href="https://runestone.academy" title="Runestone Academy"><img class="logo" alt="Runestone Academy logo" src="data:image/png;base64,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"></a><a class="mathjax-link" href="https://www.mathjax.org" title="MathJax"><img class="logo" alt="MathJax logo" src="data:image/png;base64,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"></a>
 </div>
 </body>
 </html>

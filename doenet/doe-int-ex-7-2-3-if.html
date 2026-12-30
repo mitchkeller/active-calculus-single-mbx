@@ -10,19 +10,26 @@
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
+<link rel="stylesheet" href="_static/pretext/fonts/material-symbols-outlined.css">
 <link href="_static/pretext/css/theme.css" rel="stylesheet" type="text/css">
-<link href="_static/pretext/css/ol-markers.css" rel="stylesheet" type="text/css">
+<style>
+@counter-style ptx-marker-1 { system: extends lower-alpha; prefix: ''; suffix: '. '; }
+@counter-style ptx-marker-2 { system: extends decimal; prefix: ''; suffix: '. '; }
+@counter-style ptx-marker-3 { system: extends lower-roman; prefix: ''; suffix: '. '; }
+@counter-style ptx-marker-4 { system: extends lower-roman; prefix: '('; suffix: ') '; }
+@counter-style ptx-marker-5 { system: extends lower-roman; prefix: ''; suffix: ') '; }
+@counter-style ptx-marker-0 { system: extends lower-alpha; prefix: '('; suffix: ') '; }
+</style>
 <script type="module">import { startMathJax } from './_static/pretext/js/dist/mathjax_startup.js';
 startMathJax({
-hasWebworkReps: false,
+hasWebworkReps: true,
 hasSage: false,
 isReact: false,
 htmlPresentation: false,
 lang: "en-US",
 });
-</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script><link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@doenet/standalone@dev/style.css">
-<script onload="onLoad()" type="module" src="https://cdn.jsdelivr.net/npm/@doenet/standalone@dev/doenet-standalone.js"></script><script>function onLoad() {window.renderDoenetViewerToContainer(document.querySelector(".doenetml-applet"))}</script>
+</script><script defer data-pretext-mathjax="true" onerror="this.dataset.loadFailed = 'true';" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script><link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@doenet/standalone@0.7/style.css">
+<script onload="onLoad()" type="module" src="https://cdn.jsdelivr.net/npm/@doenet/standalone@0.7/doenet-standalone.js"></script><script>function onLoad() {window.renderDoenetViewerToContainer(document.querySelector(".doenetml-applet"))}</script>
 </head>
 <body class="ptx-content ignore-math" id="ac-single-d">
 <div id="latex-macros" class="hidden-content process-math" style="display:none"><span class="process-math">\(\newcommand{\dollar}{\$}
@@ -68,6 +75,21 @@ lang: "en-US",
   <selectFromSequence name="y0" from="3" to="4"/>
   <boolean name="correctEqSols">$enteredEqSols1.creditAchieved=1 and $enteredEqSols2.creditAchieved=1</boolean>
 </setup>
+
+<sideBySide width="45%">
+  <graph size="small" xmin="-1" xmax="7" ymin="-1" ymax="7" identicalAxisScales showNavigation="false" fixed="true" grid="true">
+  <shortDescription>The slope field of dy/dt = 0.1*(y-1)*(y-5)</shortDescription>
+  <slopeField variables="t y" lineWidth="2">0.1*(y-1)*(y-5)</slopeField>
+  <xLabel><m>t</m></xLabel>
+  <yLabel><m>y</m></yLabel>
+</graph>
+<graph size="small" xmin="-1" xmax="7" ymin="-1" ymax="7" identicalAxisScales showNavigation="false" fixed="true" grid="true">
+  <shortDescription>The slope field of dy/dt = -0.1*(y-2)*(y-6)</shortDescription>
+  <slopeField variables="t y" lineWidth="2">-0.1*(y-2)*(y-6)</slopeField>
+  <xLabel><m>t</m></xLabel>
+  <yLabel><m>y</m></yLabel>
+</graph>
+</sideBySide>
 <p>
   Consider the two slope fields for the respective differential equations (1), at left, and (2), at right, that are given in the images above.
 </p>
@@ -129,16 +151,16 @@ lang: "en-US",
         </p>
         <p>
           <answer><award><when>
-            (($a=1 or $a=6) and ($ans1.selectedIndices=2) or 
+            (($a=1 or $a=6) and ($ans1.selectedIndices=2) or
              ($a=2 or $a=5) and ($ans1.selectedIndices=3))
             and
-            (($b=1 or $b=6) and ($ans2.selectedIndices=2) or 
+            (($b=1 or $b=6) and ($ans2.selectedIndices=2) or
              ($b=2 or $b=5) and ($ans2.selectedIndices=3))
             and
-            (($c=1 or $c=6) and ($ans3.selectedIndices=2) or 
+            (($c=1 or $c=6) and ($ans3.selectedIndices=2) or
              ($c=2 or $c=5) and ($ans3.selectedIndices=3))
             and
-            (($d=1 or $d=6) and ($ans4.selectedIndices=2) or 
+            (($d=1 or $d=6) and ($ans4.selectedIndices=2) or
              ($d=2 or $d=5) and ($ans4.selectedIndices=3))
           </when></award></answer>
         </p>
@@ -146,8 +168,8 @@ lang: "en-US",
     </li>
     <li>
       <p>
-        Consider a function that is a solution to differential equation <m>($k)</m> and that satisfies <m>y(0) = $y0</m>.  Based on the relevant slope field, we expect that the solution function <m>y(t)</m> will be 
-        <choiceInput name="incdec">
+        Consider a function that is a solution to differential equation <m>($k)</m> and that satisfies <m>y(0) = $y0</m>.  Based on the relevant slope field, we expect that the solution function <m>y(t)</m> will be
+        <choiceInput name="incdec"><shortDescription>behavior of the solution y of t</shortDescription>
           <choice>always increasing</choice>
           <choice>always decreasing</choice>
           <choice>sometimes increasing, sometimes decreasing</choice>
@@ -162,7 +184,6 @@ lang: "en-US",
     </li>
   </ol>
 </p>
-
           </script>
 </div></div>
 </body>

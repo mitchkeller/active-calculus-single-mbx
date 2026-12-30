@@ -10,19 +10,26 @@
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
+<link rel="stylesheet" href="_static/pretext/fonts/material-symbols-outlined.css">
 <link href="_static/pretext/css/theme.css" rel="stylesheet" type="text/css">
-<link href="_static/pretext/css/ol-markers.css" rel="stylesheet" type="text/css">
+<style>
+@counter-style ptx-marker-1 { system: extends lower-alpha; prefix: ''; suffix: '. '; }
+@counter-style ptx-marker-2 { system: extends decimal; prefix: ''; suffix: '. '; }
+@counter-style ptx-marker-3 { system: extends lower-roman; prefix: ''; suffix: '. '; }
+@counter-style ptx-marker-4 { system: extends lower-roman; prefix: '('; suffix: ') '; }
+@counter-style ptx-marker-5 { system: extends lower-roman; prefix: ''; suffix: ') '; }
+@counter-style ptx-marker-0 { system: extends lower-alpha; prefix: '('; suffix: ') '; }
+</style>
 <script type="module">import { startMathJax } from './_static/pretext/js/dist/mathjax_startup.js';
 startMathJax({
-hasWebworkReps: false,
+hasWebworkReps: true,
 hasSage: false,
 isReact: false,
 htmlPresentation: false,
 lang: "en-US",
 });
-</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script><link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@doenet/standalone@dev/style.css">
-<script onload="onLoad()" type="module" src="https://cdn.jsdelivr.net/npm/@doenet/standalone@dev/doenet-standalone.js"></script><script>function onLoad() {window.renderDoenetViewerToContainer(document.querySelector(".doenetml-applet"))}</script>
+</script><script defer data-pretext-mathjax="true" onerror="this.dataset.loadFailed = 'true';" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script><link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/@doenet/standalone@0.7/style.css">
+<script onload="onLoad()" type="module" src="https://cdn.jsdelivr.net/npm/@doenet/standalone@0.7/doenet-standalone.js"></script><script>function onLoad() {window.renderDoenetViewerToContainer(document.querySelector(".doenetml-applet"))}</script>
 </head>
 <body class="ptx-content ignore-math" id="ac-single-d">
 <div id="latex-macros" class="hidden-content process-math" style="display:none"><span class="process-math">\(\newcommand{\dollar}{\$}
@@ -58,7 +65,8 @@ lang: "en-US",
 <setup>
   <selectFromSequence name="a" from = "300" to = "500" step = "50"/>
   <selectFromSequence name="b" from = "25" to = "45" step = "5"/>
-  <selectFromSequence name="c" from = "475" to = "625" step = "25" exclude="$a"/>
+  <selectFromSequence name="randomdist" from = "125" to = "175" step = "25" exclude="$a"/>
+  <number name="c">$a+$randomdist</number>
 
   <math name="correctAns1"> L^2 = $a^2 + h^2 </math>
   <math name="correctAns1a"> L^2 - $a^2 = h^2 </math> 
@@ -83,7 +91,7 @@ lang: "en-US",
         Let <m>L</m> represent the distance from the laser finder to the rocket and <m>h</m> the height of the rocket.  Find an equation that relates <m>L</m> and <m>h</m>.
       </p>  
       <p>
-        An equation (not involving any square roots) that relates <m>L</m> and <m>h</m> is <mathInput name="ans1"/><answer symbolicEquality simplifyOnCompare ><award><when> $ans1=$correctAns1 or $ans1=$correctAns1a </when> </award></answer>.
+        <answer symbolicEquality simplifyOnCompare><mathInput name="ans1"><label>An equation (not involving any square roots) that relates <m>L</m> and <m>h</m> is </label></mathInput><award><when> $ans1=$correctAns1 or $ans1=$correctAns1a </when> </award></answer>.
       </p>  
     </li>
     <li>
@@ -94,15 +102,15 @@ lang: "en-US",
         Differentiate with respect to <m>t</m> on both sides of the equation you found in (a) to find a new equation that relates <m>\frac{dL}{dt}</m> and <m>\frac{dh}{dt}</m>, along with possibly <m>L</m> and <m>h</m>.
       </p>
       <p>
-        An equation that relates <m>\frac{dL}{dt}</m> and <m>\frac{dh}{dt}</m> is <mathInput name="ans2"/><answer symbolicEquality simplifyOnCompare ><award><when> $ans2=$correctAns2 or $ans2=$correctAns2a </when> </award></answer>.
+        <answer symbolicEquality simplifyOnCompare ><mathInput name="ans2"><label>An equation that relates <m>\frac{dL}{dt}</m> and <m>\frac{dh}{dt}</m> is </label></mathInput><award><when> $ans2=$correctAns2 or $ans2=$correctAns2a </when> </award></answer>.
       </p>  
     </li>
     <li>
       <p>
         Use your work so far to determine the instantaneous rate at which the distance between the laser range finder and the rocket is changing at the instant the laser range finder reads <q>$c feet</q>
       </p>
-      <p>
-        <m>\left.\frac{dL}{dt}\right|_{L = $c} = </m> <answer allowedErrorInNumbers="0.01" allowedErrorIsAbsolute><award> $correctAns3 </award></answer>, and the units on this quantity are <answer><choiceInput inline>
+      <p sectionWideCheckWork colorAnswersSeparately>
+        <answer allowedErrorInNumbers="0.01" allowedErrorIsAbsolute><label><m>\left.\frac{dL}{dt}\right|_{L = $c} = </m> </label><award> $correctAns3 </award></answer><answer><choiceInput inline><shortDescription>units on the quantity dL dt</shortDescription>
             <choice>?</choice>
             <choice>feet</choice>
             <choice credit="1">feet per second</choice>
@@ -115,6 +123,7 @@ lang: "en-US",
 </p>  
     
   
+
         </script>
 </div></div>
 </body>
